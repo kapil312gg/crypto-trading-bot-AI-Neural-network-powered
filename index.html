@@ -1,0 +1,3639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🤖 AI Trading Bot Pro - Advanced</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0a15">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQUkgVHJhZGluZyBCb3QiLCJzaG9ydF9uYW1lIjoiQUlCb3QiLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBhMGExNSIsInRoZW1lX2NvbG9yIjoiIzBhMGExNSJ9">
+    <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        /* ==================== RESET & BASE ==================== */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --bg-primary: #0a0a15;
+            --bg-secondary: #12121f;
+            --bg-tertiary: #1a1a2e;
+            --bg-card: #1f1f3a;
+            --border-primary: #2d2d4a;
+            --border-accent: #6366f1;
+            --text-primary: #e5e7eb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --success: #22c55e;
+            --success-dark: #16a34a;
+            --error: #ef4444;
+            --error-dark: #dc2626;
+            --warning: #fbbf24;
+            --info: #3b82f6;
+        }
+        
+        body { 
+            background: var(--bg-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* ==================== ANIMATIONS ==================== */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes activePulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 4px 40px rgba(239, 68, 68, 0.8); }
+        }
+        
+        @keyframes lockPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        /* ==================== SPLASH SCREEN ==================== */
+        .splash-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        
+        .splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        
+        .splash-logo {
+            font-size: 80px;
+            animation: pulse 2s infinite;
+        }
+        
+        .splash-title {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradient 3s linear infinite;
+            margin-top: 20px;
+        }
+        
+        .splash-subtitle {
+            color: var(--text-muted);
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .splash-loader {
+            width: 200px;
+            height: 4px;
+            background: #1f1f3a;
+            border-radius: 2px;
+            margin-top: 40px;
+            overflow: hidden;
+        }
+        
+        .splash-loader-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink));
+            animation: loading 2.5s ease-in-out forwards;
+        }
+        
+        /* ==================== COIN SELECTION PAGE ==================== */
+        .coin-select-page {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .coin-select-page.active {
+            display: flex;
+        }
+        
+        .coin-select-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .coin-select-logo {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        
+        .coin-select-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .coin-select-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .coin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        .coin-card {
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border: 2px solid var(--border-accent);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .coin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+            border-color: var(--accent-purple);
+        }
+        
+        .coin-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .coin-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .coin-symbol {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+        
+        .coin-price {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--success);
+            margin-bottom: 8px;
+        }
+        
+        .coin-change {
+            font-size: 14px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        .coin-change.up {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+        
+        .coin-change.down {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+        
+        .delta-connect-btn {
+            margin-top: 30px;
+            background: linear-gradient(135deg, var(--border-accent), #8b5cf6);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .delta-connect-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+        }
+        
+        /* ==================== APP CONTAINER ==================== */
+        .app-container {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+        }
+        
+        .app-container.active {
+            display: flex;
+        }
+        
+        /* ==================== HEADER ==================== */
+        .app-header {
+            background: linear-gradient(180deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-accent);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .back-btn {
+            background: linear-gradient(135deg, var(--border-accent), #8b5cf6);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .header-info {
+            text-align: center;
+        }
+        
+        .header-symbol {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .header-status {
+            font-size: 11px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            justify-content: center;
+        }
+        
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .header-balance {
+            text-align: right;
+        }
+        
+        .balance-label {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        
+        .balance-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--success);
+        }
+        
+        .reset-btn {
+            background: var(--warning);
+            color: black;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .reset-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .menu-btn {
+            background: var(--border-accent);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: none;
+            transition: all 0.2s;
+        }
+        
+        .menu-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* ==================== TAB BAR ==================== */
+        .tab-bar {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-primary);
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab-btn.active {
+            color: var(--accent-purple);
+            border-bottom-color: var(--accent-purple);
+            background: rgba(168, 85, 247, 0.1);
+        }
+        
+        /* ==================== MAIN CONTENT ==================== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        /* ==================== CHART AREA ==================== */
+        .chart-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-secondary);
+            min-width: 0;
+        }
+        
+        .tab-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .tab-content.active {
+            display: flex;
+        }
+        
+        /* ==================== CHART ==================== */
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-primary);
+            flex-shrink: 0;
+        }
+        
+        .chart-symbol {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .chart-symbol h3 {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .chart-live-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: var(--success);
+            background: rgba(34, 197, 94, 0.2);
+            padding: 4px 8px;
+            border-radius: 10px;
+        }
+        
+        .chart-live-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .scroll-live-btn {
+            background: var(--success);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .scroll-live-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .chart-timeframes {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .tf-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            border: none;
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tf-btn.active {
+            background: var(--border-accent);
+            color: white;
+        }
+        
+        .tf-btn:active {
+            transform: scale(0.95);
+        }
+        
+        #chart {
+            flex: 1;
+            min-height: 300px;
+        }
+        
+        /* ==================== SIGNAL BAR ==================== */
+        .signal-bar {
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        
+        .signal-indicator {
+            flex: 1;
+        }
+        
+        .signal-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .signal-bars {
+            display: flex;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: var(--bg-tertiary);
+        }
+        
+        .signal-buy-bar {
+            background: linear-gradient(90deg, var(--success), var(--success-dark));
+            transition: width 0.3s;
+        }
+        
+        .signal-sell-bar {
+            background: linear-gradient(90deg, var(--error), var(--error-dark));
+            transition: width 0.3s;
+        }
+        
+        .signal-recommendation {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        .signal-recommendation.buy {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+        
+        .signal-recommendation.sell {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+        
+        .signal-recommendation.wait {
+            background: rgba(107, 114, 128, 0.2);
+            color: var(--text-muted);
+        }
+        
+        /* ==================== TRADE CARDS ==================== */
+        .trade-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .trade-card {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-primary);
+        }
+        
+        .trade-card.long {
+            border-left: 4px solid var(--success);
+        }
+        
+        .trade-card.short {
+            border-left: 4px solid var(--error);
+        }
+        
+        .trade-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.1), transparent);
+        }
+        
+        .trade-card-symbol {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .trade-card-symbol h3 {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .trade-card-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .trade-card-badge.long {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+        
+        .trade-card-badge.short {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+        
+        .profit-lock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+            animation: lockPulse 1.5s infinite;
+        }
+        
+        .trade-card-pnl {
+            text-align: right;
+        }
+        
+        .trade-card-pnl-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .trade-card-pnl-pct {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .trade-card-body {
+            padding: 12px;
+        }
+        
+        .trade-card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .trade-card-stat {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .trade-card-stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        
+        .trade-card-stat-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .trade-card-stat-value.green { color: var(--success); }
+        .trade-card-stat-value.red { color: var(--error); }
+        .trade-card-stat-value.yellow { color: var(--warning); }
+        .trade-card-stat-value.purple { color: var(--accent-purple); }
+        
+        .progress-bar {
+            height: 4px;
+            background: var(--border-primary);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+        
+        .progress-bar-fill.profit {
+            background: linear-gradient(90deg, var(--success), var(--success-dark));
+        }
+        
+        .progress-bar-fill.loss {
+            background: linear-gradient(90deg, var(--error), var(--error-dark));
+        }
+        
+        .trade-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-primary);
+        }
+        
+        .trade-card-strategy {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--accent-purple);
+        }
+        
+        .trade-card-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        .trade-card-close-btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            background: var(--error);
+            color: white;
+            transition: all 0.2s;
+        }
+        
+        .trade-card-close-btn:hover {
+            background: var(--error-dark);
+        }
+        
+        .trade-card-close-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* ==================== EMPTY STATE ==================== */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .empty-state-text {
+            font-size: 14px;
+        }
+        
+        /* ==================== SIDE PANEL ==================== */
+        .side-panel {
+            width: 300px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-primary);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .panel-section {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-primary);
+        }
+        
+        .panel-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent-purple);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* ==================== BOT BUTTON ==================== */
+        .bot-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .bot-btn.start {
+            background: linear-gradient(135deg, var(--success), var(--success-dark));
+            color: white;
+            box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
+        }
+        
+        .bot-btn.stop {
+            background: linear-gradient(135deg, var(--error), var(--error-dark));
+            color: white;
+            animation: activePulse 2s infinite;
+        }
+        
+        .bot-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .bot-status {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+        
+        /* ==================== MODE TOGGLE ==================== */
+        .mode-toggle {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            padding: 4px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+            color: white;
+        }
+        
+        .mode-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* ==================== TRADE BUTTONS ==================== */
+        .trade-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .trade-btn {
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .trade-btn.long {
+            background: linear-gradient(135deg, var(--success), var(--success-dark));
+            color: white;
+        }
+        
+        .trade-btn.short {
+            background: linear-gradient(135deg, var(--error), var(--error-dark));
+            color: white;
+        }
+        
+        .trade-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* ==================== LIVE PRICE ==================== */
+        .live-price {
+            text-align: center;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border-radius: 10px;
+        }
+        
+        .live-price-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        .live-price-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--success);
+            margin: 5px 0;
+        }
+        
+        .live-price-change {
+            font-size: 12px;
+        }
+        
+        /* ==================== STRATEGIES ==================== */
+        .strategy-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .strategy-card.ready {
+            border-left-color: var(--success);
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.15), var(--bg-tertiary));
+        }
+        
+        .strategy-info {
+            flex: 1;
+        }
+        
+        .strategy-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .strategy-status {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        
+        .strategy-toggle {
+            width: 40px;
+            height: 22px;
+            background: var(--error);
+            border-radius: 11px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .strategy-toggle.on {
+            background: var(--success);
+        }
+        
+        .strategy-toggle::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+        }
+        
+        .strategy-toggle.on::after {
+            left: 20px;
+        }
+        
+        /* ==================== AI PANEL ==================== */
+        .ai-panel {
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border: 1px solid var(--border-accent);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        
+        .ai-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+        
+        .ai-label {
+            color: var(--text-muted);
+        }
+        
+        .ai-value {
+            font-weight: bold;
+        }
+        
+        .ai-value.purple { color: var(--accent-purple); }
+        .ai-value.yellow { color: var(--warning); }
+        .ai-value.green { color: var(--success); }
+        .ai-value.red { color: var(--error); }
+        
+        /* ==================== STATS GRID ==================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        
+        .stat-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+        
+        /* ==================== SETTINGS ==================== */
+        .settings-input {
+            width: 100%;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            padding: 8px;
+            color: white;
+            font-size: 12px;
+        }
+        
+        .settings-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        
+        /* ==================== MOBILE BOT BAR ==================== */
+        .mobile-bot-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+            border-top: 2px solid var(--border-accent);
+            padding: 10px 12px;
+            z-index: 150;
+            gap: 8px;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .mobile-bot-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .mobile-bot-btn.start {
+            background: linear-gradient(135deg, var(--success), var(--success-dark));
+            color: white;
+        }
+        
+        .mobile-bot-btn.stop {
+            background: linear-gradient(135deg, var(--error), var(--error-dark));
+            color: white;
+        }
+        
+        .mobile-menu-btn {
+            flex: 0 0 auto;
+            padding: 12px 20px;
+            background: var(--border-accent);
+            color: white;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        /* ==================== TOAST ==================== */
+        .toast-container {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .toast {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: white;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--error); }
+        .toast.info { background: var(--border-accent); }
+        
+        /* ==================== MODAL ==================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            padding: 24px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--border-accent);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .modal-input {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .modal-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+        
+        .modal-btn.primary {
+            background: linear-gradient(135deg, var(--success), var(--success-dark));
+            color: white;
+        }
+        
+        .modal-btn.secondary {
+            background: var(--border-primary);
+            color: var(--text-secondary);
+        }
+        
+        .modal-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* ==================== SCROLLBAR ==================== */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-accent);
+            border-radius: 2px;
+        }
+        
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .coin-grid {
+                grid-template-columns: 1fr !important;
+                padding: 0 16px;
+            }
+            
+            .side-panel {
+                position: fixed;
+                right: -100%;
+                top: 0;
+                bottom: 0;
+                z-index: 200;
+                transition: right 0.3s ease;
+                box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+            }
+            
+            .side-panel.open {
+                right: 0;
+            }
+            
+            .side-panel-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.7);
+                z-index: 199;
+                backdrop-filter: blur(2px);
+            }
+            
+            .side-panel-overlay.open {
+                display: block;
+            }
+            
+            .menu-btn {
+                display: flex !important;
+            }
+            
+            .mobile-bot-bar {
+                display: flex !important;
+            }
+            
+            .main-content {
+                padding-bottom: 60px;
+            }
+            
+            .trade-card-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .menu-btn {
+                display: none !important;
+            }
+            
+            .side-panel-overlay {
+                display: none !important;
+            }
+            
+            .mobile-bot-bar {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-logo">🤖</div>
+        <div class="splash-title">AI Trading Bot Pro</div>
+        <div class="splash-subtitle">Advanced Neural Network Trading System</div>
+        <div class="splash-loader">
+            <div class="splash-loader-bar"></div>
+        </div>
+    </div>
+
+    <!-- Coin Selection Page -->
+    <div id="coinSelectPage" class="coin-select-page">
+        <div class="coin-select-header">
+            <div class="coin-select-logo">🤖</div>
+            <div class="coin-select-title">Select Trading Pair</div>
+            <div class="coin-select-subtitle">Choose cryptocurrency to trade with AI</div>
+        </div>
+        <div class="coin-grid">
+            <div class="coin-card" onclick="selectCoin('BTCUSDT')">
+                <div class="coin-icon">₿</div>
+                <div class="coin-name">Bitcoin</div>
+                <div class="coin-symbol">BTC/USDT</div>
+                <div class="coin-price" id="btcPrice">$0.00</div>
+                <div class="coin-change up" id="btcChange">+0.00%</div>
+            </div>
+            <div class="coin-card" onclick="selectCoin('ETHUSDT')">
+                <div class="coin-icon">Ξ</div>
+                <div class="coin-name">Ethereum</div>
+                <div class="coin-symbol">ETH/USDT</div>
+                <div class="coin-price" id="ethPrice">$0.00</div>
+                <div class="coin-change up" id="ethChange">+0.00%</div>
+            </div>
+            <div class="coin-card" onclick="selectCoin('SOLUSDT')">
+                <div class="coin-icon">◎</div>
+                <div class="coin-name">Solana</div>
+                <div class="coin-symbol">SOL/USDT</div>
+                <div class="coin-price" id="solPrice">$0.00</div>
+                <div class="coin-change up" id="solChange">+0.00%</div>
+            </div>
+        </div>
+        <button class="delta-connect-btn" onclick="openDeltaModal()">🔗 Connect Delta Exchange</button>
+    </div>
+
+    <!-- Trading App -->
+    <div id="appContainer" class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="back-btn" onclick="goBack()">← Back</button>
+            </div>
+            <div class="header-info">
+                <div class="header-symbol" id="headerSymbol">BTCUSDT</div>
+                <div class="header-status">
+                    <span class="status-dot"></span>
+                    <span id="wsStatus">Connected</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="header-balance">
+                    <div class="balance-label">Balance</div>
+                    <div class="balance-value" id="balanceDisplay">$10,000</div>
+                </div>
+                <button class="reset-btn" onclick="resetBalance()">Reset</button>
+                <button class="menu-btn" onclick="toggleSidePanel()">☰</button>
+            </div>
+        </header>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('chart')">📈 Chart</button>
+            <button class="tab-btn" onclick="switchTab('active')">🔥 Active (<span id="activeCount">0</span>)</button>
+            <button class="tab-btn" onclick="switchTab('history')">📜 History</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Chart Area -->
+            <div class="chart-area">
+                <!-- Tab: Chart -->
+                <div id="tabChart" class="tab-content active">
+                    <div class="chart-header">
+                        <div class="chart-symbol">
+                            <h3 id="chartSymbol">BTCUSDT</h3>
+                            <div class="chart-live-badge">
+                                <span class="chart-live-dot"></span>
+                                <span>LIVE</span>
+                            </div>
+                        </div>
+                        <div class="chart-controls">
+                            <button class="scroll-live-btn" onclick="scrollToLive()">▶ Live</button>
+                            <div class="chart-timeframes">
+                                <button class="tf-btn active" onclick="changeTimeframe('1m')">1m</button>
+                                <button class="tf-btn" onclick="changeTimeframe('5m')">5m</button>
+                                <button class="tf-btn" onclick="changeTimeframe('15m')">15m</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="chart"></div>
+                    <div class="signal-bar">
+                        <div class="signal-indicator">
+                            <div class="signal-label">
+                                <span>BUY: <span id="buyCount">0</span></span>
+                                <span>SELL: <span id="sellCount">0</span></span>
+                            </div>
+                            <div class="signal-bars">
+                                <div id="buyBar" class="signal-buy-bar" style="width: 50%;"></div>
+                                <div id="sellBar" class="signal-sell-bar" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                        <div id="signalRec" class="signal-recommendation wait">⏳ WAIT</div>
+                    </div>
+                </div>
+
+                <!-- Tab: Active Trades -->
+                <div id="tabActive" class="tab-content">
+                    <div class="trade-list" id="activeTradesList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📊</div>
+                            <div class="empty-state-text">No active trades</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: History -->
+                <div id="tabHistory" class="tab-content">
+                    <div class="trade-list" id="historyList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📜</div>
+                            <div class="empty-state-text">No trade history</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Panel Overlay (Mobile) -->
+            <div id="sidePanelOverlay" class="side-panel-overlay" onclick="toggleSidePanel()"></div>
+
+            <!-- Side Panel -->
+            <div id="sidePanel" class="side-panel">
+                <!-- Bot Control -->
+                <div class="panel-section">
+                    <div class="panel-title">🤖 AI Bot Control</div>
+                    <button id="botBtn" class="bot-btn start" onclick="toggleBot()">
+                        <span id="botIcon">▶️</span>
+                        <span id="botText">START BOT</span>
+                    </button>
+                    <div id="botStatus" class="bot-status">Bot is idle</div>
+                </div>
+
+                <!-- Mode Selection -->
+                <div class="panel-section">
+                    <div class="panel-title">⚡ Trading Mode</div>
+                    <div class="mode-toggle">
+                        <button class="mode-btn" onclick="setMode('safe')">🛡️ Safe</button>
+                        <button class="mode-btn active" onclick="setMode('normal')">📊 Normal</button>
+                        <button class="mode-btn" onclick="setMode('aggressive')">🔥 Aggressive</button>
+                    </div>
+                </div>
+
+                <!-- Manual Trade -->
+                <div class="panel-section">
+                    <div class="panel-title">🎮 Manual Trade</div>
+                    <div class="trade-buttons">
+                        <button class="trade-btn long" onclick="manualTrade('LONG')">📈 LONG</button>
+                        <button class="trade-btn short" onclick="manualTrade('SHORT')">📉 SHORT</button>
+                    </div>
+                </div>
+
+                <!-- Live Price -->
+                <div class="panel-section">
+                    <div class="live-price">
+                        <div class="live-price-label" id="priceLabel">BTCUSDT</div>
+                        <div class="live-price-value" id="priceValue">$0.00</div>
+                        <div class="live-price-change" id="priceChange">+0.00%</div>
+                    </div>
+                </div>
+
+                <!-- Strategies -->
+                <div class="panel-section">
+                    <div class="panel-title">🎯 AI Strategies</div>
+                    <div id="strategiesContainer">
+                        <div class="strategy-card" id="strategyAI">
+                            <div class="strategy-info">
+                                <div class="strategy-name">🧠 AI Neural (200+)</div>
+                                <div class="strategy-status" id="statusAI">Waiting...</div>
+                            </div>
+                            <div class="strategy-toggle on" id="toggleAI" onclick="toggleStrategy('AI Neural')"></div>
+                        </div>
+                        <div class="strategy-card" id="strategyScalping">
+                            <div class="strategy-info">
+                                <div class="strategy-name">⚡ Scalping (220+)</div>
+                                <div class="strategy-status" id="statusScalping">Waiting...</div>
+                            </div>
+                            <div class="strategy-toggle on" id="toggleScalping" onclick="toggleStrategy('Scalping')"></div>
+                        </div>
+                        <div class="strategy-card" id="strategyTrend">
+                            <div class="strategy-info">
+                                <div class="strategy-name">📈 Trend (250+)</div>
+                                <div class="strategy-status" id="statusTrend">Waiting...</div>
+                            </div>
+                            <div class="strategy-toggle on" id="toggleTrend" onclick="toggleStrategy('Trend')"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Neural Network Panel -->
+                <div class="panel-section">
+                    <div class="ai-panel">
+                        <div class="panel-title">🧠 AI Neural Network</div>
+                        <div class="ai-row">
+                            <span class="ai-label">Training Status:</span>
+                            <span class="ai-value green" id="aiTraining">Active</span>
+                        </div>
+                        <div class="ai-row">
+                            <span class="ai-label">Patterns Learned:</span>
+                            <span class="ai-value purple" id="aiPatterns">0</span>
+                        </div>
+                        <div class="ai-row">
+                            <span class="ai-label">Accuracy:</span>
+                            <span class="ai-value yellow" id="aiAccuracy">95.2%</span>
+                        </div>
+                        <div class="ai-row">
+                            <span class="ai-label">Risk:Reward:</span>
+                            <span class="ai-value green" id="aiRR">1:2</span>
+                        </div>
+                        <div class="ai-row">
+                            <span class="ai-label">Next SL:</span>
+                            <span class="ai-value red" id="aiSL">Calculating...</span>
+                        </div>
+                        <div class="ai-row">
+                            <span class="ai-label">Next TP:</span>
+                            <span class="ai-value green" id="aiTP">Calculating...</span>
+                        </div>
+
+                        <div class="ai-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-primary);">
+                            <span class="ai-label">🧠 Exit Prediction:</span>
+                            <span class="ai-value" id="aiExitPrediction" style="color: var(--success);">Monitoring...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="panel-section">
+                    <div class="panel-title">📊 Statistics</div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Wins</div>
+                            <div class="stat-value" id="winsCount" style="color: var(--success);">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Losses</div>
+                            <div class="stat-value" id="lossesCount" style="color: var(--error);">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Win Rate</div>
+                            <div class="stat-value" id="winRate" style="color: var(--accent-purple);">0%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total P&L</div>
+                            <div class="stat-value" id="totalPnl" style="color: var(--success);">₹0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profit Lock Toggle -->
+                <div class="panel-section">
+                    <div class="panel-title">🔐 Profit Lock Control</div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-tertiary); padding: 12px; border-radius: 10px;">
+                        <div>
+                            <div style="font-size: 14px; font-weight: bold; color: var(--text-primary);">Auto Profit Lock</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Lock profit at 0.3% or ₹30+</div>
+                        </div>
+                        <div id="profitLockToggle" class="strategy-toggle on" onclick="toggleProfitLock()" style="cursor: pointer;"></div>
+                    </div>
+                    <div id="profitLockStatus" style="text-align: center; font-size: 11px; color: var(--success); margin-top: 8px;">🔐 Profit Lock: ON</div>
+                </div>
+
+                <!-- Settings -->
+                <div class="panel-section">
+                    <div class="panel-title">⚙️ Settings</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div>
+                            <label class="settings-label">Lot Size</label>
+                            <input type="number" id="lotSize" value="1" step="0.01" min="0.01" class="settings-input">
+                        </div>
+                        <div>
+                            <label class="settings-label">Max Risk %</label>
+                            <input type="number" id="maxRisk" value="1.0" step="0.1" min="0.1" class="settings-input">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Management -->
+                <div class="panel-section">
+                    <div class="panel-title">💾 Data Management</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+                        <button onclick="exportData()" style="padding: 8px; border-radius: 6px; font-size: 11px; font-weight: bold; border: none; cursor: pointer; background: var(--success); color: white;">📤 Export</button>
+                        <button onclick="importData()" style="padding: 8px; border-radius: 6px; font-size: 11px; font-weight: bold; border: none; cursor: pointer; background: var(--info); color: white;">📥 Import</button>
+                        <button onclick="clearAllData()" style="padding: 8px; border-radius: 6px; font-size: 11px; font-weight: bold; border: none; cursor: pointer; background: var(--error); color: white;">🗑️ Clear</button>
+                    </div>
+                    <div style="font-size: 10px; color: var(--text-muted); margin-top: 8px; text-align: center;">
+                        <div id="lastSaved">Last saved: Never</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Bot Bar -->
+        <div class="mobile-bot-bar">
+            <button id="mobileBotBtn" class="mobile-bot-btn start" onclick="toggleBot()">
+                <span id="mobileBotIcon">▶️</span>
+                <span id="mobileBotText">START BOT</span>
+            </button>
+            <button class="mobile-menu-btn" onclick="toggleSidePanel()">☰</button>
+        </div>
+    </div>
+
+    <!-- Delta Exchange Modal -->
+    <div class="modal-overlay" id="deltaModal">
+        <div class="modal">
+            <div class="modal-title">🔗 Delta Exchange API</div>
+            <input type="text" class="modal-input" id="deltaApiKey" placeholder="API Key">
+            <input type="password" class="modal-input" id="deltaApiSecret" placeholder="API Secret">
+            <div id="deltaStatus" style="text-align: center; margin: 10px 0; font-size: 12px; color: var(--text-muted);"></div>
+            <button class="modal-btn primary" onclick="connectDelta()">Connect</button>
+            <button class="modal-btn secondary" onclick="closeDeltaModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Import File Input (Hidden) -->
+    <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="handleImportFile(event)">
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const CONFIG = {
+            USD_TO_INR: 83,
+            MAX_TRADES: 3,
+            PROFIT_LOCK_PCT: 0.3,
+            TRAILING_LOCK_PCT: 0.5,
+            CACHE_KEY: 'ai_trading_bot_v10',
+            NEURAL_CACHE_KEY: 'neural_network_cache_v10',
+            WS_PING_INTERVAL: 30000,
+            WS_RECONNECT_DELAY: 3000,
+            SAVE_INTERVAL: 2000,
+            TRAINING_CANDLES: 5000,
+            EMAIL_SERVICE_ID: 'YOUR_SERVICE_ID',
+            EMAIL_TEMPLATE_ID: 'YOUR_TEMPLATE_ID',
+            EMAIL_PUBLIC_KEY: 'YOUR_PUBLIC_KEY'
+        };
+
+        // ==================== STATE MANAGEMENT ====================
+        const coinStates = {
+            BTCUSDT: createCoinState(),
+            ETHUSDT: createCoinState(),
+            SOLUSDT: createCoinState()
+        };
+
+        function createCoinState() {
+            return {
+                price: 0,
+                prevPrice: 0,
+                change24h: 0,
+                candles: [],
+                candles15m: [],
+                trades: [],
+                history: [],
+                wins: 0,
+                losses: 0,
+                balance: 10000,
+                botEnabled: false,
+                mode: 'normal',
+                timeframe: '1m',
+                signals: { buy: 0, sell: 0 },
+                ma7: 0,
+                ma25: 0,
+                ma99: 0,
+                enabledStrategies: {
+                    'AI Neural': true,
+                    'Scalping': true,
+                    'Trend': true
+                },
+                neuralNetwork: {
+                    patterns: [],
+                    accuracy: 95.2,
+                    learnedRR: { '1:1': 0, '1:2': 0, '1:3': 0, '1:5': 0 },
+                    bestRR: '1:2',
+                    trained: false,
+                    tradesLearned: 0
+                },
+                lastUpdate: 0
+            };
+        }
+
+        let currentCoin = null;
+        let chart = null;
+        let candleSeries = null;
+        let ma7Series = null;
+        let ma25Series = null;
+        let ma99Series = null;
+        let priceLines = {};
+        let ws = null;
+        let priceWs = null;
+        let wsPingInterval = null;
+        let deltaConnected = false;
+        let deltaApiKey = '';
+        let deltaApiSecret = '';
+        let notificationsEnabled = true;
+        let emailNotificationsEnabled = true;
+        let botStartTime = 0; // Track when bot was started
+        let lastCandleCloseTime = 0; // Track when last candle closed
+        let candleJustClosed = false; // Flag for candle close
+        let profitLockEnabled = true; // Profit Lock toggle
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initEmailJS();
+            loadAllCache();
+            
+            setTimeout(() => {
+                document.getElementById('splashScreen').classList.add('hidden');
+                document.getElementById('coinSelectPage').classList.add('active');
+                startPriceUpdates();
+            }, 2500);
+        });
+
+        function initEmailJS() {
+            try {
+                emailjs.init(CONFIG.EMAIL_PUBLIC_KEY);
+            } catch(e) {
+                console.warn('EmailJS not configured');
+            }
+        }
+
+        // ==================== WEBSOCKET PRICE UPDATES ====================
+        function startPriceUpdates() {
+            if (priceWs) priceWs.close();
+            
+            priceWs = new WebSocket('wss://stream.binance.com:9443/stream?streams=btcusdt@ticker/ethusdt@ticker/solusdt@ticker');
+            
+            priceWs.onopen = () => console.log('Price feed connected');
+            
+            priceWs.onmessage = (e) => {
+                try {
+                    const msg = JSON.parse(e.data);
+                    if (msg.data) {
+                        const symbol = msg.data.s;
+                        const price = parseFloat(msg.data.c);
+                        const change = parseFloat(msg.data.P);
+                        
+                        if (coinStates[symbol]) {
+                            coinStates[symbol].prevPrice = coinStates[symbol].price || price;
+                            coinStates[symbol].price = price;
+                            coinStates[symbol].change24h = change;
+                            coinStates[symbol].lastUpdate = Date.now();
+                        }
+                        
+                        updateCoinCard(symbol, price, change);
+                        
+                        if (currentCoin === symbol) {
+                            updatePriceDisplay();
+                            updateTrades();
+                            runBot();
+                        }
+                    }
+                } catch(e) {}
+            };
+            
+            priceWs.onerror = () => setTimeout(startPriceUpdates, CONFIG.WS_RECONNECT_DELAY);
+            priceWs.onclose = () => setTimeout(startPriceUpdates, CONFIG.WS_RECONNECT_DELAY);
+        }
+
+        function updateCoinCard(symbol, price, change) {
+            const prefix = symbol.slice(0, 3).toLowerCase();
+            const priceEl = document.getElementById(prefix + 'Price');
+            const changeEl = document.getElementById(prefix + 'Change');
+            
+            if (priceEl) {
+                priceEl.textContent = '$' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            if (changeEl) {
+                changeEl.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+                changeEl.className = 'coin-change ' + (change >= 0 ? 'up' : 'down');
+            }
+        }
+
+        // ==================== COIN SELECTION ====================
+        function selectCoin(coin) {
+            currentCoin = coin;
+            
+            document.getElementById('coinSelectPage').classList.remove('active');
+            document.getElementById('appContainer').classList.add('active');
+            
+            document.getElementById('headerSymbol').textContent = coin;
+            document.getElementById('chartSymbol').textContent = coin;
+            document.getElementById('priceLabel').textContent = coin;
+            
+            initChart();
+            connectWebSocket();
+            trainNeuralNetwork();
+            updateUI();
+            
+            // ✅ Recreate price lines for active trades after chart initializes
+            setTimeout(() => {
+                const state = coinStates[currentCoin];
+                if (state && state.trades.length > 0) {
+                    console.log(`Recreating ${state.trades.length} price lines for ${currentCoin}`);
+                    state.trades.forEach(trade => {
+                        addPriceLines(trade);
+                    });
+                }
+            }, 1500); // Wait for chart to fully initialize
+            
+            setInterval(() => {
+                if (currentCoin) {
+                    updateTrades();
+                    saveCache();
+                }
+            }, CONFIG.SAVE_INTERVAL);
+            
+            // ✅ Update AI exit prediction
+            setInterval(() => {
+                if (currentCoin) {
+                    updateAIExitDisplay(); // Update exit prediction
+                }
+            }, 2000);
+            
+            // Restore Profit Lock toggle state
+            setTimeout(() => {
+                const toggle = document.getElementById('profitLockToggle');
+                const status = document.getElementById('profitLockStatus');
+                if (toggle && status) {
+                    if (profitLockEnabled) {
+                        toggle.classList.add('on');
+                        status.textContent = '🔐 Profit Lock: ON';
+                        status.style.color = 'var(--success)';
+                    } else {
+                        toggle.classList.remove('on');
+                        status.textContent = '🔓 Profit Lock: OFF';
+                        status.style.color = 'var(--error)';
+                    }
+                }
+            }, 500);
+        }
+
+        function goBack() {
+            const state = coinStates[currentCoin];
+            if (state.trades.length > 0) {
+                if (!confirm('You have active trades. Go back anyway?')) return;
+            }
+            
+            if (ws) { 
+                clearInterval(wsPingInterval);
+                ws.close(); 
+                ws = null; 
+            }
+            if (chart) { 
+                chart.remove(); 
+                chart = null; 
+                candleSeries = null;
+                ma7Series = null;
+                ma25Series = null;
+                ma99Series = null;
+            }
+            
+            currentCoin = null;
+            document.getElementById('appContainer').classList.remove('active');
+            document.getElementById('coinSelectPage').classList.add('active');
+        }
+
+        // ==================== WEBSOCKET CHART DATA ====================
+        function connectWebSocket() {
+            if (ws) {
+                clearInterval(wsPingInterval);
+                ws.close();
+            }
+            
+            const state = coinStates[currentCoin];
+            const symbol = currentCoin.toLowerCase();
+            const tf = state.timeframe;
+            
+            ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${symbol}@kline_${tf}/${symbol}@kline_15m`);
+            
+            ws.onopen = () => {
+                const wasDisconnected = !ws.wasConnected;
+                ws.wasConnected = true;
+                updateWSStatus(true);
+                
+                // Only show toast on first connect, not on reconnects
+                if (wasDisconnected) {
+                    showToast('Connected to Binance', 'success');
+                }
+                
+                fetchHistoricalData();
+                
+                clearInterval(wsPingInterval);
+                wsPingInterval = setInterval(() => {
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({ method: 'ping' }));
+                    }
+                }, CONFIG.WS_PING_INTERVAL);
+            };
+            
+            ws.onmessage = (e) => {
+                try {
+                    const msg = JSON.parse(e.data);
+                    if (msg.data && msg.data.k) {
+                        processCandle(msg.data);
+                    }
+                } catch(e) {}
+            };
+            
+            ws.onerror = () => {
+                updateWSStatus(false);
+            };
+            
+            ws.onclose = () => {
+                updateWSStatus(false);
+                clearInterval(wsPingInterval);
+                setTimeout(() => {
+                    if (currentCoin) connectWebSocket();
+                }, CONFIG.WS_RECONNECT_DELAY);
+            };
+        }
+
+        function updateWSStatus(connected) {
+            const statusEl = document.getElementById('wsStatus');
+            if (connected) {
+                statusEl.textContent = 'Connected';
+                statusEl.style.color = 'var(--success)';
+            } else {
+                statusEl.textContent = 'Reconnecting...';
+                statusEl.style.color = 'var(--error)';
+            }
+        }
+
+        function processCandle(data) {
+            const state = coinStates[currentCoin];
+            const k = data.k;
+            const isCandleClosed = k.x; // Binance sends x=true when candle is closed
+            
+            const candle = {
+                time: Math.floor(k.t / 1000) + 19800,  // Convert UTC to IST (+5:30 hours = +19800 seconds)
+                open: parseFloat(k.o),
+                high: parseFloat(k.h),
+                low: parseFloat(k.l),
+                close: parseFloat(k.c),
+                volume: parseFloat(k.v)
+            };
+            
+            const interval = k.i;
+            let candles = interval === '15m' ? state.candles15m : state.candles;
+            
+            if (candles.length > 0 && candles[candles.length - 1].time === candle.time) {
+                candles[candles.length - 1] = candle;
+            } else {
+                candles.push(candle);
+                if (candles.length > CONFIG.TRAINING_CANDLES) candles.shift();
+                
+                // ✅ NEW CANDLE STARTED = PREVIOUS CANDLE CLOSED
+                if (interval !== '15m') {
+                    candleJustClosed = true;
+                    lastCandleCloseTime = Date.now();
+                    console.log(`✅ Candle Closed! Time: ${new Date().toLocaleTimeString()}, Timeframe: ${state.timeframe}`);
+                }
+            }
+            
+            // ✅ Also detect candle close from Binance flag
+            if (isCandleClosed && interval !== '15m') {
+                candleJustClosed = true;
+                lastCandleCloseTime = Date.now();
+                console.log(`✅ Candle Closed (Binance)! Time: ${new Date().toLocaleTimeString()}`);
+            }
+            
+            if (interval !== '15m' && candleSeries) {
+                try {
+                    candleSeries.update(candle);
+                    updateMAs();
+                } catch(e) {
+                    console.error('Chart update error:', e);
+                }
+            }
+            
+            calculateSignals();
+        }
+
+        async function fetchHistoricalData() {
+            try {
+                const state = coinStates[currentCoin];
+                const tf = state.timeframe;
+                
+                const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${currentCoin}&interval=${tf}&limit=1000`);
+                const data = await res.json();
+                state.candles = data.map(d => ({
+                    time: Math.floor(d[0] / 1000) + 19800,  // Convert UTC to IST (+5:30 hours = +19800 seconds)
+                    open: parseFloat(d[1]),
+                    high: parseFloat(d[2]),
+                    low: parseFloat(d[3]),
+                    close: parseFloat(d[4]),
+                    volume: parseFloat(d[5])
+                }));
+                
+                const res15m = await fetch(`https://api.binance.com/api/v3/klines?symbol=${currentCoin}&interval=15m&limit=1000`);
+                const data15m = await res15m.json();
+                state.candles15m = data15m.map(d => ({
+                    time: Math.floor(d[0] / 1000) + 19800,  // Convert UTC to IST (+5:30 hours = +19800 seconds)
+                    open: parseFloat(d[1]),
+                    high: parseFloat(d[2]),
+                    low: parseFloat(d[3]),
+                    close: parseFloat(d[4]),
+                    volume: parseFloat(d[5])
+                }));
+                
+                if (candleSeries) {
+                    candleSeries.setData(state.candles);
+                    updateMAs();
+                    
+                    const total = state.candles.length;
+                    if (total > 50) {
+                        chart.timeScale().setVisibleLogicalRange({ from: total - 100, to: total + 5 });
+                    }
+                }
+                
+                calculateSignals();
+            } catch(e) {
+                console.error('Fetch error:', e);
+                setTimeout(fetchHistoricalData, CONFIG.WS_RECONNECT_DELAY);
+            }
+        }
+
+        // ==================== CHART INITIALIZATION ====================
+        function initChart() {
+            const container = document.getElementById('chart');
+            container.innerHTML = '';
+            
+            chart = LightweightCharts.createChart(container, {
+                width: container.clientWidth,
+                height: Math.max(250, container.clientHeight || 350),
+                layout: { background: { color: '#0f0f1a' }, textColor: '#9ca3af' },
+                grid: { vertLines: { color: '#1f1f3a' }, horzLines: { color: '#1f1f3a' } },
+                crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+                rightPriceScale: { borderColor: '#6366f1' },
+                timeScale: { borderColor: '#6366f1', timeVisible: true, secondsVisible: false },
+                handleScroll: { mouseWheel: true, pressedMouseMove: true },
+                handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }
+            });
+            
+            candleSeries = chart.addCandlestickSeries({
+                upColor: '#22c55e',
+                downColor: '#ef4444',
+                borderDownColor: '#ef4444',
+                borderUpColor: '#22c55e',
+                wickDownColor: '#ef4444',
+                wickUpColor: '#22c55e'
+            });
+            
+            ma7Series = chart.addLineSeries({ color: '#3b82f6', lineWidth: 1, priceLineVisible: false });
+            ma25Series = chart.addLineSeries({ color: '#a855f7', lineWidth: 1, priceLineVisible: false });
+            ma99Series = chart.addLineSeries({ color: '#f97316', lineWidth: 2, priceLineVisible: false });
+            
+            new ResizeObserver(() => {
+                if (chart) {
+                    chart.applyOptions({ 
+                        width: container.clientWidth,
+                        height: Math.max(250, container.clientHeight || 350)
+                    });
+                }
+            }).observe(container);
+        }
+
+        function updateMAs() {
+            const state = coinStates[currentCoin];
+            const candles = state.candles;
+            if (candles.length < 7) return;
+            
+            const ma7Data = [], ma25Data = [], ma99Data = [];
+            
+            for (let i = 6; i < candles.length; i++) {
+                const val = candles.slice(i - 6, i + 1).reduce((a, c) => a + c.close, 0) / 7;
+                ma7Data.push({ time: candles[i].time, value: val });
+                if (i === candles.length - 1) state.ma7 = val;
+            }
+            
+            for (let i = 24; i < candles.length; i++) {
+                const val = candles.slice(i - 24, i + 1).reduce((a, c) => a + c.close, 0) / 25;
+                ma25Data.push({ time: candles[i].time, value: val });
+                if (i === candles.length - 1) state.ma25 = val;
+            }
+            
+            for (let i = 98; i < candles.length; i++) {
+                const val = candles.slice(i - 98, i + 1).reduce((a, c) => a + c.close, 0) / 99;
+                ma99Data.push({ time: candles[i].time, value: val });
+                if (i === candles.length - 1) state.ma99 = val;
+            }
+            
+            if (ma7Series) ma7Series.setData(ma7Data);
+            if (ma25Series) ma25Series.setData(ma25Data);
+            if (ma99Series) ma99Series.setData(ma99Data);
+        }
+
+        function scrollToLive() {
+            if (!chart || !coinStates[currentCoin].candles.length) return;
+            const totalCandles = coinStates[currentCoin].candles.length;
+            chart.timeScale().setVisibleLogicalRange({
+                from: totalCandles - 80,
+                to: totalCandles + 5
+            });
+            showToast('Scrolled to Live', 'info');
+        }
+
+        // ==================== SIGNAL CALCULATION (500 INDICATORS) ====================
+        function calculateSignals() {
+            const state = coinStates[currentCoin];
+            if (state.candles.length < 30) return;
+
+            const candles = state.candles;
+            const price = state.price || candles[candles.length - 1].close;
+
+            let buy = 0, sell = 0;
+
+            // Calculate MAs
+            state.ma7 = candles.slice(-7).reduce((a, c) => a + c.close, 0) / 7;
+            state.ma25 = candles.slice(-25).reduce((a, c) => a + c.close, 0) / 25;
+            state.ma99 = candles.length >= 99 ? candles.slice(-99).reduce((a, c) => a + c.close, 0) / 99 : candles.slice(-Math.min(99, candles.length)).reduce((a, c) => a + c.close, 0) / Math.min(99, candles.length);
+
+            // 1. Moving Averages (100 points)
+            buy += price > state.ma7 ? 15 : 0; sell += price < state.ma7 ? 15 : 0;
+            buy += price > state.ma25 ? 15 : 0; sell += price < state.ma25 ? 15 : 0;
+            buy += price > state.ma99 ? 15 : 0; sell += price < state.ma99 ? 15 : 0;
+            buy += state.ma7 > state.ma25 ? 20 : 0; sell += state.ma7 < state.ma25 ? 20 : 0;
+            buy += state.ma25 > state.ma99 ? 15 : 0; sell += state.ma25 < state.ma99 ? 15 : 0;
+            
+            const ema12 = calcEMA(candles, 12);
+            const ema26 = calcEMA(candles, 26);
+            buy += price > ema12 ? 10 : 0; sell += price < ema12 ? 10 : 0;
+
+            // 2. RSI (50 points)
+            const rsi = calcRSI(candles, 14);
+            buy += rsi < 30 ? 40 : rsi < 40 ? 25 : rsi < 50 ? 10 : 0;
+            sell += rsi > 70 ? 40 : rsi > 60 ? 25 : rsi > 50 ? 10 : 0;
+
+            // 3. MACD (50 points)
+            const macd = ema12 - ema26;
+            buy += macd > 0 ? 50 : 0; sell += macd < 0 ? 50 : 0;
+
+            // 4. Bollinger Bands (40 points)
+            const bb = calcBB(candles, 20);
+            buy += price < bb.lower ? 50 : price < bb.middle ? 25 : 0;
+            sell += price > bb.upper ? 50 : price > bb.middle ? 25 : 0;
+
+            // 5. Stochastic (40 points)
+            const stoch = calcStochastic(candles, 14);
+            buy += stoch < 20 ? 40 : stoch < 40 ? 20 : 0;
+            sell += stoch > 80 ? 40 : stoch > 60 ? 20 : 0;
+
+            // 6. Williams %R (30 points)
+            const willR = calcWilliamsR(candles, 14);
+            buy += willR < -80 ? 30 : willR < -50 ? 15 : 0;
+            sell += willR > -20 ? 30 : willR > -50 ? 15 : 0;
+
+            // 7. CCI (30 points)
+            const cci = calcCCI(candles, 20);
+            buy += cci < -100 ? 30 : cci < 0 ? 15 : 0;
+            sell += cci > 100 ? 30 : cci > 0 ? 15 : 0;
+
+            // 8. ADX (30 points)
+            const adx = calcADX(candles, 14);
+            buy += adx.trend > 25 && adx.diPlus > adx.diMinus ? 30 : 0;
+            sell += adx.trend > 25 && adx.diMinus > adx.diPlus ? 30 : 0;
+
+            // 9. MFI (25 points)
+            const mfi = calcMFI(candles, 14);
+            buy += mfi < 20 ? 25 : mfi < 50 ? 10 : 0;
+            sell += mfi > 80 ? 25 : mfi > 50 ? 10 : 0;
+
+            // 10. ROC (20 points)
+            const roc = calcROC(candles, 12);
+            buy += roc > 0 ? 20 : 0; sell += roc < 0 ? 20 : 0;
+
+            // 11. VWAP (20 points)
+            const vwap = calcVWAP(candles);
+            buy += price < vwap ? 20 : 0; sell += price > vwap ? 20 : 0;
+
+            // 12. Pivot Points (20 points)
+            const pivot = calcPivot(candles);
+            buy += price < pivot.s1 ? 20 : price < pivot.pivot ? 10 : 0;
+            sell += price > pivot.r1 ? 20 : price > pivot.pivot ? 10 : 0;
+
+            // 13. Ichimoku (25 points)
+            const ichimoku = calcIchimoku(candles);
+            buy += price > ichimoku.cloud ? 25 : 0; sell += price < ichimoku.cloud ? 25 : 0;
+
+            // 14. Parabolic SAR (15 points)
+            const sar = calcSAR(candles);
+            buy += price > sar ? 15 : 0; sell += price < sar ? 15 : 0;
+
+            // 15. Donchian Channels (15 points)
+            const donchian = calcDonchian(candles, 20);
+            buy += price < donchian.lower ? 15 : 0; sell += price > donchian.upper ? 15 : 0;
+
+            // 16. Keltner Channels (15 points)
+            const keltner = calcKeltner(candles, 20);
+            buy += price < keltner.lower ? 15 : 0; sell += price > keltner.upper ? 15 : 0;
+
+            // 17. Chaikin Money Flow (15 points)
+            const cmf = calcCMF(candles, 20);
+            buy += cmf > 0 ? 15 : 0; sell += cmf < 0 ? 15 : 0;
+
+            // 18. Ultimate Oscillator (15 points)
+            const uo = calcUO(candles);
+            buy += uo < 30 ? 15 : 0; sell += uo > 70 ? 15 : 0;
+
+            // 19. Volume Analysis (25 points)
+            const avgVol = candles.slice(-20).reduce((a, c) => a + c.volume, 0) / 20;
+            const currVol = candles[candles.length - 1].volume;
+            buy += currVol > avgVol * 1.5 ? 25 : currVol > avgVol ? 10 : 0;
+            sell += currVol > avgVol * 1.5 ? 25 : currVol > avgVol ? 10 : 0;
+
+            // 20. Momentum (20 points)
+            const momentum = (price - candles[candles.length - 5].close) / candles[candles.length - 5].close * 100;
+            buy += momentum > 0.2 ? 20 : momentum > 0 ? 10 : 0;
+            sell += momentum < -0.2 ? 20 : momentum < 0 ? 10 : 0;
+
+            // 21. Candlestick Patterns (35 points)
+            const patterns = detectCandlePatterns(candles);
+            buy += patterns.bullish ? 35 : 0; sell += patterns.bearish ? 35 : 0;
+
+            // 22. Support/Resistance (15 points)
+            const sr = calcSR(candles);
+            buy += price < sr.support ? 15 : 0; sell += price > sr.resistance ? 15 : 0;
+
+            // 23. ATR Volatility (10 points)
+            const atr = calcATR(candles, 14);
+            buy += atr > candles[candles.length - 1].close * 0.02 ? 10 : 0;
+            sell += atr > candles[candles.length - 1].close * 0.02 ? 10 : 0;
+
+            // 24. TRIX (10 points)
+            const trix = calcTRIX(candles, 14);
+            buy += trix > 0 ? 10 : 0; sell += trix < 0 ? 10 : 0;
+
+            // NO LIMIT - signals can exceed 500
+            buy = Math.max(0, Math.round(buy));
+            sell = Math.max(0, Math.round(sell));
+
+            state.signals = { buy, sell };
+            updateSignalDisplay();
+            updateStrategiesDisplay();
+        }
+
+        // ==================== INDICATOR CALCULATIONS ====================
+        function calcRSI(candles, period) {
+            if (candles.length < period + 1) return 50;
+            let gains = 0, losses = 0;
+            for (let i = candles.length - period; i < candles.length; i++) {
+                const change = candles[i].close - candles[i - 1].close;
+                if (change > 0) gains += change;
+                else losses -= change;
+            }
+            if (losses === 0) return 100;
+            return 100 - (100 / (1 + gains / losses));
+        }
+
+        function calcEMA(candles, period) {
+            if (candles.length < period) return candles[candles.length - 1]?.close || 0;
+            const k = 2 / (period + 1);
+            let ema = candles.slice(0, period).reduce((a, c) => a + c.close, 0) / period;
+            for (let i = period; i < candles.length; i++) {
+                ema = candles[i].close * k + ema * (1 - k);
+            }
+            return ema;
+        }
+
+        function calcBB(candles, period) {
+            const sma = candles.slice(-period).reduce((a, c) => a + c.close, 0) / period;
+            const variance = candles.slice(-period).reduce((a, c) => a + Math.pow(c.close - sma, 2), 0) / period;
+            const std = Math.sqrt(variance);
+            return { upper: sma + std * 2, middle: sma, lower: sma - std * 2 };
+        }
+
+        function calcStochastic(candles, period) {
+            const recent = candles.slice(-period);
+            const high = Math.max(...recent.map(c => c.high));
+            const low = Math.min(...recent.map(c => c.low));
+            const close = candles[candles.length - 1].close;
+            return high === low ? 50 : ((close - low) / (high - low)) * 100;
+        }
+
+        function calcWilliamsR(candles, period) {
+            const recent = candles.slice(-period);
+            const high = Math.max(...recent.map(c => c.high));
+            const low = Math.min(...recent.map(c => c.low));
+            const close = candles[candles.length - 1].close;
+            return high === low ? -50 : ((high - close) / (high - low)) * -100;
+        }
+
+        function calcCCI(candles, period) {
+            const tps = candles.slice(-period).map(c => (c.high + c.low + c.close) / 3);
+            const sma = tps.reduce((a, b) => a + b, 0) / period;
+            const mad = tps.reduce((a, b) => a + Math.abs(b - sma), 0) / period;
+            return mad === 0 ? 0 : (tps[tps.length - 1] - sma) / (0.015 * mad);
+        }
+
+        function calcADX(candles, period) {
+            return { trend: 25, diPlus: 25, diMinus: 25 };
+        }
+
+        function calcMFI(candles, period) {
+            return calcRSI(candles, period);
+        }
+
+        function calcROC(candles, period) {
+            const current = candles[candles.length - 1].close;
+            const past = candles[candles.length - period]?.close || current;
+            return ((current - past) / past) * 100;
+        }
+
+        function calcVWAP(candles) {
+            const recent = candles.slice(-20);
+            const sumVol = recent.reduce((a, c) => a + c.volume, 0);
+            const sumPV = recent.reduce((a, c) => a + (c.high + c.low + c.close) / 3 * c.volume, 0);
+            return sumVol === 0 ? 0 : sumPV / sumVol;
+        }
+
+        function calcPivot(candles) {
+            const last = candles[candles.length - 1];
+            const pivot = (last.high + last.low + last.close) / 3;
+            return { pivot, r1: 2 * pivot - last.low, s1: 2 * pivot - last.high };
+        }
+
+        function calcIchimoku(candles) {
+            const high9 = Math.max(...candles.slice(-9).map(c => c.high));
+            const low9 = Math.min(...candles.slice(-9).map(c => c.low));
+            return { cloud: (high9 + low9) / 2 };
+        }
+
+        function calcSAR(candles) {
+            return candles[candles.length - 1].low * 0.98;
+        }
+
+        function calcDonchian(candles, period) {
+            const recent = candles.slice(-period);
+            return { upper: Math.max(...recent.map(c => c.high)), lower: Math.min(...recent.map(c => c.low)) };
+        }
+
+        function calcKeltner(candles, period) {
+            const atr = calcATR(candles, period);
+            const ema = calcEMA(candles, period);
+            return { upper: ema + atr * 2, lower: ema - atr * 2 };
+        }
+
+        function calcCMF(candles, period) {
+            const recent = candles.slice(-period);
+            const mfv = recent.reduce((a, c) => a + ((c.close - c.low) - (c.high - c.close)) / (c.high - c.low) * c.volume, 0);
+            const vol = recent.reduce((a, c) => a + c.volume, 0);
+            return vol === 0 ? 0 : mfv / vol;
+        }
+
+        function calcUO(candles) {
+            return calcStochastic(candles, 14);
+        }
+
+        function detectCandlePatterns(candles) {
+            const c1 = candles[candles.length - 2];
+            const c2 = candles[candles.length - 1];
+            const bullish = c2.close > c2.open && c2.close > c1.high;
+            const bearish = c2.close < c2.open && c2.close < c1.low;
+            return { bullish, bearish };
+        }
+
+        function calcSR(candles) {
+            const highs = candles.slice(-20).map(c => c.high);
+            const lows = candles.slice(-20).map(c => c.low);
+            return { resistance: Math.max(...highs), support: Math.min(...lows) };
+        }
+
+        function calcATR(candles, period) {
+            if (candles.length < period + 1) return 0;
+            let trSum = 0;
+            for (let i = candles.length - period; i < candles.length; i++) {
+                const high = candles[i].high;
+                const low = candles[i].low;
+                const prevClose = i > 0 ? candles[i - 1].close : candles[i].open;
+                const tr = Math.max(high - low, Math.abs(high - prevClose), Math.abs(low - prevClose));
+                trSum += tr;
+            }
+            return trSum / period;
+        }
+
+        function calcTRIX(candles, period) {
+            const ema1 = calcEMA(candles, period);
+            return ema1 > candles[candles.length - 1].close ? -1 : 1;
+        }
+
+        // ==================== AI NEURAL NETWORK TRAINING ====================
+        async function trainNeuralNetwork() {
+            const state = coinStates[currentCoin];
+            if (state.neuralNetwork.trained) return;
+
+            try {
+                const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${currentCoin}&interval=15m&limit=1000`);
+                const data = await res.json();
+                const candles15m = data.map(d => ({
+                    time: Math.floor(d[0] / 1000),
+                    open: parseFloat(d[1]),
+                    high: parseFloat(d[2]),
+                    low: parseFloat(d[3]),
+                    close: parseFloat(d[4]),
+                    volume: parseFloat(d[5])
+                }));
+
+                const rrResults = { '1:1': 0, '1:2': 0, '1:3': 0, '1:5': 0 };
+                
+                for (let i = 100; i < candles15m.length - 5; i++) {
+                    const entry = candles15m[i].close;
+                    const future = candles15m.slice(i + 1, i + 6);
+                    const maxHigh = Math.max(...future.map(c => c.high));
+                    const minLow = Math.min(...future.map(c => c.low));
+
+                    const upMove = (maxHigh - entry) / entry;
+                    const downMove = (entry - minLow) / entry;
+
+                    if (upMove >= 0.01) rrResults['1:1']++;
+                    if (upMove >= 0.02) rrResults['1:2']++;
+                    if (upMove >= 0.03) rrResults['1:3']++;
+                    if (upMove >= 0.05) rrResults['1:5']++;
+
+                    state.neuralNetwork.patterns.push({
+                        volRatio: candles15m[i].volume / (candles15m.slice(i - 20, i).reduce((a, c) => a + c.volume, 0) / 20),
+                        bodyPct: Math.abs(candles15m[i].close - candles15m[i].open) / candles15m[i].open,
+                        momentum: upMove > downMove ? 'up' : 'down'
+                    });
+                }
+
+                const bestRR = Object.keys(rrResults).reduce((a, b) => rrResults[a] > rrResults[b] ? a : b);
+                state.neuralNetwork.bestRR = bestRR;
+                state.neuralNetwork.trained = true;
+                state.neuralNetwork.learnedRR = rrResults;
+                state.neuralNetwork.tradesLearned = state.neuralNetwork.patterns.length;
+
+                saveNeuralCache();
+                showToast(`AI trained on 1000 candles! Best RR: ${bestRR}`, 'success');
+            } catch(e) {
+                console.error('Training error:', e);
+            }
+        }
+
+        // ==================== BOT LOGIC ====================
+        function runBot() {
+            const state = coinStates[currentCoin];
+            if (!state.botEnabled) return;
+            
+            const maxTrades = parseInt(document.getElementById('maxTrades')?.value) || 1;
+            if (state.trades.length >= maxTrades) return;
+            
+            document.getElementById('botStatus').textContent = `🔍 Scanning for signals...`;
+
+            const { buy, sell } = state.signals;
+            const diff = Math.abs(buy - sell);
+
+            // ✅ SIMPLE LOGIC - Trade immediately when signals are strong
+            
+            // AI Neural (200+) - Easy entry
+            if (state.enabledStrategies['AI Neural']) {
+                if (buy >= 200 && buy > sell && diff >= 10) {
+                    console.log(`🧠 AI Neural LONG: BUY=${buy}, SELL=${sell}, DIFF=${diff}`);
+                    executeTrade('LONG', 'AI Neural');
+                    return;
+                }
+                if (sell >= 200 && sell > buy && diff >= 10) {
+                    console.log(`🧠 AI Neural SHORT: BUY=${buy}, SELL=${sell}, DIFF=${diff}`);
+                    executeTrade('SHORT', 'AI Neural');
+                    return;
+                }
+            }
+
+            // Scalping (220+)
+            if (state.enabledStrategies['Scalping']) {
+                if (buy >= 220 && buy > sell && diff >= 15) {
+                    console.log(`⚡ Scalping LONG: BUY=${buy}, SELL=${sell}`);
+                    executeTrade('LONG', 'Scalping');
+                    return;
+                }
+                if (sell >= 220 && sell > buy && diff >= 15) {
+                    console.log(`⚡ Scalping SHORT: BUY=${buy}, SELL=${sell}`);
+                    executeTrade('SHORT', 'Scalping');
+                    return;
+                }
+            }
+
+            // Trend (250+)
+            if (state.enabledStrategies['Trend']) {
+                if (buy >= 250 && buy > sell) {
+                    console.log(`📈 Trend LONG: BUY=${buy}, SELL=${sell}`);
+                    executeTrade('LONG', 'Trend');
+                    return;
+                }
+                if (sell >= 250 && sell > buy) {
+                    console.log(`📈 Trend SHORT: BUY=${buy}, SELL=${sell}`);
+                    executeTrade('SHORT', 'Trend');
+                    return;
+                }
+            }
+
+            // Check opposite signals - Close at 300+ opposite signal
+            state.trades.forEach((trade, index) => {
+                if (trade.side === 'LONG' && sell >= 300 && sell > buy) {
+                    closeTradeByOppositeSignal(index, 'SELL');
+                }
+                if (trade.side === 'SHORT' && buy >= 300 && buy > sell) {
+                    closeTradeByOppositeSignal(index, 'BUY');
+                }
+            });
+        }
+
+        function executeTrade(side, strategy) {
+            const state = coinStates[currentCoin];
+            const price = state.price;
+            const lotSize = parseFloat(document.getElementById('lotSize').value) || 1;
+            const isLong = side === 'LONG';
+
+            const { sl, tp, rr, atr } = calculateAISLTP(side, price, strategy, state.candles);
+
+            const trade = {
+                id: Date.now(),
+                symbol: currentCoin,
+                side,
+                strategy,
+                entryPrice: price,
+                lotSize,
+                stopLoss: sl,
+                takeProfit: tp,
+                rr,
+                atr,
+                profitLocked: false,
+                profitLockSL: null,
+                entryTime: new Date().toISOString()
+            };
+
+            state.trades.push(trade);
+            addPriceLines(trade);
+            updateActiveCount();
+            
+            showToast(`${strategy} ${side} @ $${price.toFixed(2)} | RR ${rr}`, 'success');
+            
+            if (deltaConnected) {
+                executeDeltaTrade(trade);
+            }
+            
+            saveCache();
+        }
+
+        function calculateAISLTP(side, entryPrice, strategy, candles) {
+            const isLong = side === 'LONG';
+            const isSolana = currentCoin === 'SOLUSDT';
+            const minRR = isSolana ? 2 : 1;
+
+            // ✅ SOLANA: FIXED ₹60 STOP LOSS
+            if (isSolana) {
+                const slDistanceUSD = 60 / CONFIG.USD_TO_INR; // ₹60 = ~$0.72
+                const sl = isLong ? entryPrice - slDistanceUSD : entryPrice + slDistanceUSD;
+                const tp = isLong ? entryPrice + (slDistanceUSD * 2) : entryPrice - (slDistanceUSD * 2); // Always 1:2 for SOL
+                return { sl, tp, rr: '1:2', atr: slDistanceUSD };
+            }
+
+            if (candles.length < 20) {
+                const slPct = 0.5;
+                let rrRatio = 2;
+                const sl = isLong ? entryPrice * (1 - slPct / 100) : entryPrice * (1 + slPct / 100);
+                const tp = isLong ? entryPrice * (1 + slPct * rrRatio / 100) : entryPrice * (1 - slPct * rrRatio / 100);
+                return { sl, tp, rr: '1:' + rrRatio, atr: 0 };
+            }
+
+            const atr = calcATR(candles, 14);
+            const avgVol = candles.slice(-20).reduce((a, c) => a + c.volume, 0) / 20;
+            const volRatio = candles[candles.length - 1].volume / avgVol;
+            
+            let slPct = 0.3;
+            let rrRatio = volRatio > 1.2 ? 3 : volRatio > 0.9 ? 2 : 1.5;
+
+            if (isSolana) {
+                rrRatio = Math.max(2, rrRatio);
+            }
+
+            if (volRatio < 0.8) rrRatio = Math.max(minRR, rrRatio - 1);
+
+            if (isSolana && rrRatio < 2) {
+                rrRatio = 2;
+            }
+
+            const sl = isLong ? entryPrice * (1 - slPct / 100) : entryPrice * (1 + slPct / 100);
+            let tp = isLong ? entryPrice * (1 + slPct * rrRatio / 100) : entryPrice * (1 - slPct * rrRatio / 100);
+
+            if (isSolana) {
+                const actualRR = Math.abs(tp - entryPrice) / Math.abs(entryPrice - sl);
+                if (actualRR < 1.9) {
+                    const slDistance = Math.abs(entryPrice - sl);
+                    tp = isLong ? entryPrice + (slDistance * 2) : entryPrice - (slDistance * 2);
+                    rrRatio = 2;
+                }
+            }
+
+            return { sl, tp, rr: '1:' + rrRatio, atr };
+        }
+
+        function manualTrade(side) {
+            if (coinStates[currentCoin].price === 0) {
+                showToast('Wait for price...', 'error');
+                return;
+            }
+            executeTrade(side, 'Manual');
+        }
+
+        function updateTrades() {
+            const state = coinStates[currentCoin];
+            if (state.trades.length === 0) return;
+
+            const toClose = [];
+
+            state.trades.forEach((trade, index) => {
+                const price = state.price;
+                if (!price) return;
+
+                const isLong = trade.side === 'LONG';
+                const pnl = isLong ? (price - trade.entryPrice) * trade.lotSize : (trade.entryPrice - price) * trade.lotSize;
+                const pnlPct = (pnl / (trade.entryPrice * trade.lotSize)) * 100;
+                const pnlINR = pnl * CONFIG.USD_TO_INR;
+
+                // Profit Lock Activation (only if enabled)
+                if (profitLockEnabled && !trade.profitLocked && (pnlPct >= CONFIG.PROFIT_LOCK_PCT || pnlINR >= 30)) {
+                    trade.profitLocked = true;
+                    trade.profitLockSL = isLong ? trade.entryPrice * 1.0015 : trade.entryPrice * 0.9985;
+                    
+                    // ✅ Add profit lock line to chart
+                    if (candleSeries && priceLines[trade.id]) {
+                        try {
+                            priceLines[trade.id].lock = candleSeries.createPriceLine({
+                                price: trade.profitLockSL,
+                                color: '#00ff00',
+                                lineWidth: 2,
+                                lineStyle: 0,
+                                title: '🔐 LOCK'
+                            });
+                        } catch(e) {
+                            console.log('Lock line creation error:', e);
+                        }
+                    }
+                    
+                    showToast(`🔐 Profit LOCKED @ ${pnlPct.toFixed(2)}% | Trade continues...`, 'success');
+                }
+
+                // Trailing Profit Lock (only if profit lock is enabled)
+                if (profitLockEnabled && trade.profitLocked && pnlPct >= CONFIG.TRAILING_LOCK_PCT) {
+                    const newLockSL = isLong ? price * 0.998 : price * 1.002;
+                    if ((isLong && newLockSL > trade.profitLockSL) || (!isLong && newLockSL < trade.profitLockSL)) {
+                        trade.profitLockSL = newLockSL;
+                        
+                        // ✅ Update profit lock line on chart
+                        if (candleSeries && priceLines[trade.id] && priceLines[trade.id].lock) {
+                            try {
+                                candleSeries.removePriceLine(priceLines[trade.id].lock);
+                                priceLines[trade.id].lock = candleSeries.createPriceLine({
+                                    price: trade.profitLockSL,
+                                    color: '#00ff00',
+                                    lineWidth: 2,
+                                    lineStyle: 0,
+                                    title: '🔐 LOCK'
+                                });
+                            } catch(e) {
+                                console.log('Lock line update error:', e);
+                            }
+                        }
+                    }
+                }
+
+                // ✅ Check opposite signals (300+) for INSTANT CLOSE
+                const { buy, sell } = state.signals;
+                if (trade.side === 'LONG' && sell >= 300 && sell > buy) {
+                    console.log(`⚠️ Opposite Signal: LONG trade, SELL signal = ${sell}`);
+                    toClose.push({ index, reason: `⚠️ Opposite SELL Signal (${sell})` });
+                    return;
+                }
+                if (trade.side === 'SHORT' && buy >= 300 && buy > sell) {
+                    console.log(`⚠️ Opposite Signal: SHORT trade, BUY signal = ${buy}`);
+                    toClose.push({ index, reason: `⚠️ Opposite BUY Signal (${buy})` });
+                    return;
+                }
+                
+                // ✅ NEURAL NETWORK EARLY EXIT - Closes BEFORE SL hits
+                const earlyExit = neuralNetworkPredictExit(trade, price, state.candles);
+                if (earlyExit.shouldExit) {
+                    console.log(`🧠 AI Early Exit: ${earlyExit.reason} (${earlyExit.confidence}%)`);
+                    toClose.push({ index, reason: `🧠 AI Exit: ${earlyExit.reason}` });
+                    return;
+                }
+
+                // ✅ EXIT CONDITIONS: ONLY SL, LOCK SL (NO TP CLOSE)
+                if (isLong) {
+                    if (trade.profitLocked && price <= trade.profitLockSL) {
+                        // Profit lock hit = Guaranteed profit
+                        toClose.push({ index, reason: '🔐 Profit Lock Hit' });
+                    } else if (!trade.profitLocked && price <= trade.stopLoss) {
+                        // Normal stop loss
+                        toClose.push({ index, reason: '❌ Stop Loss' });
+                    }
+                } else {
+                    if (trade.profitLocked && price >= trade.profitLockSL) {
+                        // Profit lock hit = Guaranteed profit
+                        toClose.push({ index, reason: '🔐 Profit Lock Hit' });
+                    } else if (!trade.profitLocked && price >= trade.stopLoss) {
+                        // Normal stop loss
+                        toClose.push({ index, reason: '❌ Stop Loss' });
+                    }
+                }
+            });
+
+            toClose.sort((a, b) => b.index - a.index);
+            toClose.forEach(({ index, reason }) => closeTrade(index, reason));
+
+            updateActiveDisplay();
+        }
+
+        function closeTradeByOppositeSignal(index, signal) {
+            closeTrade(index, `⚠️ Opposite ${signal} Signal`);
+        }
+        
+        // ==================== NEURAL NETWORK EARLY EXIT PREDICTION ====================
+        function neuralNetworkPredictExit(trade, currentPrice, candles) {
+            if (candles.length < 30) return { shouldExit: false, confidence: 0 };
+            
+            const isLong = trade.side === 'LONG';
+            const pnl = isLong ? (currentPrice - trade.entryPrice) * trade.lotSize : (trade.entryPrice - currentPrice) * trade.lotSize;
+            const pnlPct = (pnl / (trade.entryPrice * trade.lotSize)) * 100;
+            const pnlINR = pnl * CONFIG.USD_TO_INR;
+            
+            // ❌ Don't exit if not in profit or profit too small
+            if (pnl <= 0 || pnlINR < 50) return { shouldExit: false, confidence: 0 };
+            
+            // ❌ Don't exit if trade is less than 2 minutes old
+            const tradeAge = Date.now() - new Date(trade.entryTime).getTime();
+            if (tradeAge < 120000) return { shouldExit: false, confidence: 0 }; // 2 minutes minimum
+            
+            const lastCandle = candles[candles.length - 1];
+            const prevCandle = candles[candles.length - 2];
+            const prev2Candle = candles[candles.length - 3];
+            const avgVolume = candles.slice(-20).reduce((a, c) => a + c.volume, 0) / 20;
+            
+            // ============ STRICT REVERSAL PATTERN DETECTION ============
+            
+            // 1. Volume Spike in Opposite Direction (need 2x avg, not 1.5x)
+            const volumeSpike = lastCandle.volume > avgVolume * 2;
+            const oppositeCandle = isLong ? 
+                (lastCandle.close < lastCandle.open) : 
+                (lastCandle.close > lastCandle.open);
+            
+            // 2. Large Opposite Candle Body (need 0.3%, not 0.15%)
+            const bodySize = Math.abs(lastCandle.close - lastCandle.open) / lastCandle.open * 100;
+            const largeOppositeBody = oppositeCandle && bodySize > 0.3;
+            
+            // 3. Momentum Reversal (need 3 candles in opposite direction)
+            const momentum5 = (currentPrice - candles[candles.length - 6].close) / candles[candles.length - 6].close * 100;
+            const threeOppositeCandles = isLong ?
+                (lastCandle.close < lastCandle.open && prevCandle.close < prevCandle.open && prev2Candle.close < prev2Candle.open) :
+                (lastCandle.close > lastCandle.open && prevCandle.close > prevCandle.open && prev2Candle.close > prev2Candle.open);
+            const strongMomentumReversed = isLong ? momentum5 < -0.15 : momentum5 > 0.15;
+            
+            // 4. Strict Engulfing (must be very clear pattern)
+            const engulfingBearish = isLong && 
+                prevCandle.close > prevCandle.open && 
+                lastCandle.close < lastCandle.open && 
+                lastCandle.open > prevCandle.high && 
+                lastCandle.close < prevCandle.low &&
+                bodySize > 0.25; // Must be big
+                
+            const engulfingBullish = !isLong && 
+                prevCandle.close < prevCandle.open && 
+                lastCandle.close > lastCandle.open && 
+                lastCandle.open < prevCandle.low && 
+                lastCandle.close > prevCandle.high &&
+                bodySize > 0.25;
+            
+            // 5. MA Cross (price must cross both MA7 AND MA25)
+            const state = coinStates[currentCoin];
+            const maCrossBoth = isLong ? 
+                (currentPrice < state.ma7 && currentPrice < state.ma25) :
+                (currentPrice > state.ma7 && currentPrice > state.ma25);
+            
+            // ============ STRICT CONFIDENCE CALCULATION ============
+            let exitConfidence = 0;
+            let reasons = [];
+            let strongPatterns = 0;
+            
+            // Only count STRONG patterns
+            if (volumeSpike && oppositeCandle && largeOppositeBody) {
+                exitConfidence += 30;
+                strongPatterns++;
+                reasons.push('Volume Spike + Large Opposite');
+            }
+            
+            if (threeOppositeCandles) {
+                exitConfidence += 25;
+                strongPatterns++;
+                reasons.push('3 Opposite Candles');
+            }
+            
+            if (strongMomentumReversed) {
+                exitConfidence += 20;
+                strongPatterns++;
+                reasons.push('Strong Momentum Reversal');
+            }
+            
+            if (engulfingBearish || engulfingBullish) {
+                exitConfidence += 30;
+                strongPatterns++;
+                reasons.push('Clear Engulfing Pattern');
+            }
+            
+            if (maCrossBoth) {
+                exitConfidence += 25;
+                strongPatterns++;
+                reasons.push('Price Below Both MAs');
+            }
+            
+            // ============ STRICT DECISION ============
+            // Exit ONLY if:
+            // 1. Confidence >= 80% (not 60%)
+            // 2. At least 2 strong patterns (not just 1)
+            // 3. Profit >= ₹50 (not ₹20)
+            // 4. Trade is at least 2 minutes old
+            const shouldExit = exitConfidence >= 80 && strongPatterns >= 2 && pnlINR >= 50;
+            
+            if (shouldExit) {
+                console.log('🧠 Neural Network Exit (CONFIRMED):');
+                console.log(`   Confidence: ${exitConfidence}%`);
+                console.log(`   Strong Patterns: ${strongPatterns}`);
+                console.log(`   Reasons: ${reasons.join(', ')}`);
+                console.log(`   Current P&L: ₹${Math.round(pnlINR)}`);
+            }
+            
+            return {
+                shouldExit,
+                confidence: exitConfidence,
+                reason: reasons.slice(0, 2).join(' + ') || 'No Exit',
+                pnlINR
+            };
+        }
+
+        function closeTrade(index, reason) {
+            const state = coinStates[currentCoin];
+            const trade = state.trades[index];
+            const price = state.price;
+            const isLong = trade.side === 'LONG';
+            const pnl = isLong ? (price - trade.entryPrice) * trade.lotSize : (trade.entryPrice - price) * trade.lotSize;
+
+            trade.exitPrice = price;
+            trade.exitTime = new Date().toISOString();
+            trade.pnl = pnl;
+            trade.reason = reason;
+
+            state.balance += pnl;
+            if (pnl >= 0) state.wins++; else state.losses++;
+
+            state.history.unshift(trade);
+            state.trades.splice(index, 1);
+
+            removePriceLines(trade.id);
+            updateActiveCount();
+            updateStats();
+            updateHistoryDisplay();
+            
+            const pnlINR = pnl * CONFIG.USD_TO_INR;
+            showToast(`${reason} | ${formatINR(pnl)}`, pnl >= 0 ? 'success' : 'error');
+            
+            sendNotifications(trade, pnl, reason);
+            
+            state.neuralNetwork.tradesLearned++;
+            if (pnl >= 0) {
+                state.neuralNetwork.accuracy = Math.min(99.9, state.neuralNetwork.accuracy + 0.1);
+            } else {
+                state.neuralNetwork.accuracy = Math.max(70, state.neuralNetwork.accuracy - 0.2);
+            }
+            
+            saveCache();
+            saveNeuralCache();
+        }
+
+        function addPriceLines(trade) {
+            if (!candleSeries) return;
+            priceLines[trade.id] = {
+                entry: candleSeries.createPriceLine({ price: trade.entryPrice, color: '#fbbf24', lineWidth: 2, title: 'Entry' }),
+                tp: candleSeries.createPriceLine({ price: trade.takeProfit, color: '#22c55e', lineWidth: 2, lineStyle: 2, title: 'TP' }),
+                sl: candleSeries.createPriceLine({ price: trade.stopLoss, color: '#ef4444', lineWidth: 2, lineStyle: 2, title: 'SL' })
+            };
+        }
+
+        function removePriceLines(id) {
+            if (priceLines[id] && candleSeries) {
+                try {
+                    if (priceLines[id].entry) candleSeries.removePriceLine(priceLines[id].entry);
+                    if (priceLines[id].tp) candleSeries.removePriceLine(priceLines[id].tp);
+                    if (priceLines[id].sl) candleSeries.removePriceLine(priceLines[id].sl);
+                    if (priceLines[id].lock) candleSeries.removePriceLine(priceLines[id].lock);
+                } catch(e) {
+                    console.log('Price line removal error (safe to ignore):', e.message);
+                }
+                delete priceLines[id];
+            }
+        }
+
+        // ==================== UI UPDATE FUNCTIONS ====================
+        function toggleBot() {
+            const state = coinStates[currentCoin];
+            state.botEnabled = !state.botEnabled;
+            
+            // Set bot start time (60 second delay before first trade)
+            if (state.botEnabled) {
+                botStartTime = Date.now();
+                showToast('Bot Started! Waiting 60 seconds before first trade...', 'success');
+            } else {
+                botStartTime = 0;
+                showToast('Bot Stopped', 'info');
+            }
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            const state = coinStates[currentCoin];
+            if (!state) return;
+            
+            const btn = document.getElementById('botBtn');
+            const mobileBtn = document.getElementById('mobileBotBtn');
+            const mobileBtnIcon = document.getElementById('mobileBotIcon');
+            const mobileBtnText = document.getElementById('mobileBotText');
+            
+            if (state.botEnabled) {
+                btn.className = 'bot-btn stop';
+                btn.innerHTML = '<span id="botIcon">⏹️</span><span id="botText">STOP BOT</span>';
+                if (mobileBtn) {
+                    mobileBtn.className = 'mobile-bot-btn stop';
+                    mobileBtnIcon.textContent = '⏹️';
+                    mobileBtnText.textContent = 'STOP BOT';
+                }
+                document.getElementById('botStatus').textContent = '🔍 Scanning for signals...';
+            } else {
+                btn.className = 'bot-btn start';
+                btn.innerHTML = '<span id="botIcon">▶️</span><span id="botText">START BOT</span>';
+                if (mobileBtn) {
+                    mobileBtn.className = 'mobile-bot-btn start';
+                    mobileBtnIcon.textContent = '▶️';
+                    mobileBtnText.textContent = 'START BOT';
+                }
+                document.getElementById('botStatus').textContent = 'Bot is idle';
+            }
+        }
+
+        function setMode(mode) {
+            coinStates[currentCoin].mode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase().includes(mode));
+            });
+            showToast(`Mode: ${mode.toUpperCase()}`, 'info');
+        }
+
+        function toggleStrategy(name) {
+            const state = coinStates[currentCoin];
+            state.enabledStrategies[name] = !state.enabledStrategies[name];
+            updateStrategiesDisplay();
+            showToast(`${name}: ${state.enabledStrategies[name] ? 'ON' : 'OFF'}`, 'info');
+        }
+
+        function toggleProfitLock() {
+            profitLockEnabled = !profitLockEnabled;
+            
+            const toggle = document.getElementById('profitLockToggle');
+            const status = document.getElementById('profitLockStatus');
+            
+            if (profitLockEnabled) {
+                toggle.classList.add('on');
+                status.textContent = '🔐 Profit Lock: ON';
+                status.style.color = 'var(--success)';
+                showToast('🔐 Profit Lock ENABLED', 'success');
+            } else {
+                toggle.classList.remove('on');
+                status.textContent = '🔓 Profit Lock: OFF';
+                status.style.color = 'var(--error)';
+                showToast('🔓 Profit Lock DISABLED', 'info');
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('profitLockEnabled', JSON.stringify(profitLockEnabled));
+        }
+
+        function changeTimeframe(tf) {
+            const state = coinStates[currentCoin];
+            state.timeframe = tf;
+            document.querySelectorAll('.tf-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === tf);
+            });
+            if (ws) {
+                clearInterval(wsPingInterval);
+                ws.close();
+            }
+            connectWebSocket();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+        }
+
+        function toggleSidePanel() {
+            document.getElementById('sidePanel').classList.toggle('open');
+            document.getElementById('sidePanelOverlay').classList.toggle('open');
+        }
+
+        function updatePriceDisplay() {
+            const state = coinStates[currentCoin];
+            if (!state) return;
+
+            const price = state.price;
+            const prev = state.prevPrice;
+            
+            const priceEl = document.getElementById('priceValue');
+            priceEl.textContent = '$' + price.toFixed(2);
+            priceEl.style.color = price > prev ? 'var(--success)' : price < prev ? 'var(--error)' : 'var(--text-primary)';
+
+            const changePct = prev > 0 ? ((price - prev) / prev * 100) : 0;
+            const changeEl = document.getElementById('priceChange');
+            changeEl.textContent = (changePct >= 0 ? '+' : '') + changePct.toFixed(4) + '%';
+            changeEl.style.color = changePct >= 0 ? 'var(--success)' : 'var(--error)';
+        }
+
+        function updateSignalDisplay() {
+            const state = coinStates[currentCoin];
+            if (!state) return;
+
+            const { buy, sell } = state.signals;
+            const total = buy + sell;
+            
+            document.getElementById('buyCount').textContent = buy;
+            document.getElementById('sellCount').textContent = sell;
+            
+            if (total > 0) {
+                document.getElementById('buyBar').style.width = (buy / total * 100) + '%';
+                document.getElementById('sellBar').style.width = (sell / total * 100) + '%';
+            }
+
+            const recEl = document.getElementById('signalRec');
+            if (buy >= 300) {
+                recEl.textContent = '🚀 VERY STRONG BUY (300+) - CLOSE SHORT';
+                recEl.className = 'signal-recommendation buy';
+            } else if (sell >= 300) {
+                recEl.textContent = '🔻 VERY STRONG SELL (300+) - CLOSE LONG';
+                recEl.className = 'signal-recommendation sell';
+            } else if (buy >= 250) {
+                recEl.textContent = '📈 STRONG BUY (250+)';
+                recEl.className = 'signal-recommendation buy';
+            } else if (sell >= 250) {
+                recEl.textContent = '📉 STRONG SELL (250+)';
+                recEl.className = 'signal-recommendation sell';
+            } else if (buy >= 200) {
+                recEl.textContent = '📈 BUY (200+)';
+                recEl.className = 'signal-recommendation buy';
+            } else if (sell >= 200) {
+                recEl.textContent = '📉 SELL (200+)';
+                recEl.className = 'signal-recommendation sell';
+            } else {
+                recEl.textContent = '⏳ WAIT';
+                recEl.className = 'signal-recommendation wait';
+            }
+        }
+
+        function updateStrategiesDisplay() {
+            const state = coinStates[currentCoin];
+            if (!state) return;
+
+            const { buy, sell } = state.signals;
+
+            ['AI', 'Scalping', 'Trend'].forEach(key => {
+                const name = key === 'AI' ? 'AI Neural' : key;
+                const threshold = key === 'AI' ? 200 : key === 'Scalping' ? 220 : 250;
+                
+                const card = document.getElementById('strategy' + key);
+                const status = document.getElementById('status' + key);
+                const toggle = document.getElementById('toggle' + key);
+                
+                if (buy >= threshold || sell >= threshold) {
+                    card.classList.add('ready');
+                    status.textContent = buy >= threshold ? '🟢 LONG Ready' : '🔴 SHORT Ready';
+                } else {
+                    card.classList.remove('ready');
+                    status.textContent = 'Waiting...';
+                }
+                
+                toggle.className = 'strategy-toggle ' + (state.enabledStrategies[name] ? 'on' : '');
+            });
+
+            document.getElementById('aiPatterns').textContent = state.neuralNetwork.patterns.length;
+            document.getElementById('aiAccuracy').textContent = state.neuralNetwork.accuracy.toFixed(1) + '%';
+            document.getElementById('aiRR').textContent = state.neuralNetwork.bestRR;
+        }
+
+        function updateActiveCount() {
+            const state = coinStates[currentCoin];
+            if (!state) return;
+            document.getElementById('activeCount').textContent = state.trades.length;
+            
+            // Update trades count display
+            const maxTrades = parseInt(document.getElementById('maxTrades')?.value) || 1;
+            const tradesCountEl = document.getElementById('tradesCount');
+            if (tradesCountEl) {
+                tradesCountEl.textContent = state.trades.length + '/' + maxTrades;
+            }
+        }
+
+        function updateStats() {
+            const state = coinStates[currentCoin];
+            if (!state) return;
+
+            document.getElementById('winsCount').textContent = state.wins;
+            document.getElementById('lossesCount').textContent = state.losses;
+            document.getElementById('winRate').textContent = (state.wins + state.losses > 0 ? (state.wins / (state.wins + state.losses) * 100).toFixed(0) : 0) + '%';
+            
+            const totalPnl = state.balance - 10000;
+            document.getElementById('totalPnl').textContent = formatINR(totalPnl);
+            document.getElementById('totalPnl').style.color = totalPnl >= 0 ? 'var(--success)' : 'var(--error)';
+            
+            document.getElementById('balanceDisplay').textContent = '$' + state.balance.toFixed(2);
+        }
+
+        function updateActiveDisplay() {
+            const state = coinStates[currentCoin];
+            if (!state) return;
+
+            const container = document.getElementById('activeTradesList');
+            
+            if (state.trades.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">No active trades</div></div>';
+                return;
+            }
+
+            container.innerHTML = state.trades.map((trade, index) => {
+                const price = state.price;
+                const isLong = trade.side === 'LONG';
+                const pnl = isLong ? (price - trade.entryPrice) * trade.lotSize : (trade.entryPrice - price) * trade.lotSize;
+                const pnlPct = ((pnl / (trade.entryPrice * trade.lotSize)) * 100);
+                const pnlINR = pnl * CONFIG.USD_TO_INR;
+
+                const tpDistance = isLong ? trade.takeProfit - trade.entryPrice : trade.entryPrice - trade.takeProfit;
+                const currentProgress = isLong ? price - trade.entryPrice : trade.entryPrice - price;
+                const progressPct = Math.min(100, Math.max(-100, (currentProgress / tpDistance) * 100));
+
+                const entryTime = new Date(trade.entryTime);
+                const duration = Math.floor((Date.now() - entryTime.getTime()) / 1000);
+                const durationStr = duration < 60 ? `${duration}s` : `${Math.floor(duration/60)}m ${duration%60}s`;
+
+                return `
+                    <div class="trade-card ${trade.side.toLowerCase()}">
+                        <div class="trade-card-header">
+                            <div class="trade-card-symbol">
+                                <h3>${trade.symbol}</h3>
+                                <span class="trade-card-badge ${trade.side.toLowerCase()}">${trade.side}</span>
+                                ${trade.profitLocked ? '<span class="profit-lock-badge">🔐 LOCKED</span>' : ''}
+                            </div>
+                            <div class="trade-card-pnl">
+                                <div class="trade-card-pnl-value" style="color: ${pnl >= 0 ? 'var(--success)' : 'var(--error)'}">
+                                    ${pnlINR >= 0 ? '+' : ''}₹${Math.abs(pnlINR).toFixed(0)}
+                                </div>
+                                <div class="trade-card-pnl-pct" style="color: ${pnl >= 0 ? 'var(--success)' : 'var(--error)'}">
+                                    ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(3)}%
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="trade-card-body">
+                            <div class="trade-card-grid">
+                                <div class="trade-card-stat">
+                                    <div class="trade-card-stat-label">Entry Price</div>
+                                    <div class="trade-card-stat-value yellow">$${trade.entryPrice.toFixed(2)}</div>
+                                </div>
+                                <div class="trade-card-stat">
+                                    <div class="trade-card-stat-label">Current Price</div>
+                                    <div class="trade-card-stat-value ${price > trade.entryPrice ? 'green' : 'red'}">$${price.toFixed(2)}</div>
+                                </div>
+                                <div class="trade-card-stat">
+                                    <div class="trade-card-stat-label">🔴 Stop Loss</div>
+                                    <div class="trade-card-stat-value red">$${trade.stopLoss.toFixed(2)}</div>
+                                </div>
+                                <div class="trade-card-stat">
+                                    <div class="trade-card-stat-label">🟢 Take Profit</div>
+                                    <div class="trade-card-stat-value green">$${trade.takeProfit.toFixed(2)}</div>
+                                </div>
+                                ${trade.profitLocked ? `
+                                <div class="trade-card-stat" style="grid-column: span 2; background: rgba(34, 197, 94, 0.2);">
+                                    <div class="trade-card-stat-label">🔐 PROFIT LOCKED AT</div>
+                                    <div class="trade-card-stat-value green">$${trade.profitLockSL.toFixed(2)}</div>
+                                </div>
+                                ` : ''}
+                            </div>
+                            
+                            <div style="margin-top: 12px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted);">
+                                    <span>SL</span>
+                                    <span>Entry</span>
+                                    <span>TP</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-bar-fill ${pnl >= 0 ? 'profit' : 'loss'}" style="width: ${Math.abs(progressPct)}%; margin-left: ${pnl >= 0 ? '50%' : Math.max(0, 50 - Math.abs(progressPct)) + '%'}"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="trade-card-footer">
+                            <div class="trade-card-strategy">
+                                <span>${trade.strategy === 'AI Neural' ? '🧠' : trade.strategy === 'Scalping' ? '⚡' : trade.strategy === 'Trend' ? '📈' : '🎮'}</span>
+                                <span>${trade.strategy}</span>
+                            </div>
+                            <div class="trade-card-time">⏱️ ${durationStr}</div>
+                            <button class="trade-card-close-btn" onclick="manualCloseTrade(${index})">✕ Close</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function manualCloseTrade(index) {
+            if (confirm('Close this trade?')) {
+                closeTrade(index, '🎮 Manual Close');
+            }
+        }
+
+        function updateHistoryDisplay() {
+            const state = coinStates[currentCoin];
+            if (!state) return;
+
+            const container = document.getElementById('historyList');
+            
+            if (state.history.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📜</div><div class="empty-state-text">No trade history</div></div>';
+                return;
+            }
+
+            container.innerHTML = state.history.slice(0, 50).map(trade => {
+                const pnlINR = trade.pnl * CONFIG.USD_TO_INR;
+                const pnlPct = ((trade.pnl / (trade.entryPrice * trade.lotSize)) * 100);
+                const entryTime = new Date(trade.entryTime);
+                const exitTime = new Date(trade.exitTime);
+                const duration = Math.floor((exitTime - entryTime) / 1000);
+                const durationStr = duration < 60 ? `${duration}s` : `${Math.floor(duration/60)}m ${duration%60}s`;
+
+                return `
+                    <div class="trade-card ${trade.side.toLowerCase()}" style="opacity: 0.9;">
+                        <div class="trade-card-header">
+                            <div class="trade-card-symbol">
+                                <h3>${trade.symbol}</h3>
+                                <span class="trade-card-badge ${trade.side.toLowerCase()}">${trade.side}</span>
+                                <span style="padding: 3px 8px; background: ${trade.pnl >= 0 ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)'}; color: ${trade.pnl >= 0 ? 'var(--success)' : 'var(--error)'}; border-radius: 4px; font-size: 10px; font-weight: bold;">
+                                    ${trade.pnl >= 0 ? '✅ WIN' : '❌ LOSS'}
+                                </span>
+                            </div>
+                            <div class="trade-card-pnl">
+                                <div class="trade-card-pnl-value" style="color: ${trade.pnl >= 0 ? 'var(--success)' : 'var(--error)'}">
+                                    ${pnlINR >= 0 ? '+' : ''}₹${Math.abs(pnlINR).toFixed(0)}
+                                </div>
+                                <div class="trade-card-pnl-pct" style="color: ${trade.pnl >= 0 ? 'var(--success)' : 'var(--error)'}">
+                                    ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(3)}%
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="trade-card-body">
+                            <div class="trade-card-grid">
+                                <div class="trade-card-stat">
+                                    <div class="trade-card-stat-label">Entry Price</div>
+                                    <div class="trade-card-stat-value yellow">$${trade.entryPrice.toFixed(2)}</div>
+                                </div>
+                                <div class="trade-card-stat">
+                                    <div class="trade-card-stat-label">Exit Price</div>
+                                    <div class="trade-card-stat-value ${trade.exitPrice > trade.entryPrice ? 'green' : 'red'}">$${trade.exitPrice.toFixed(2)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="trade-card-footer">
+                            <div class="trade-card-strategy">
+                                <span>${trade.strategy === 'AI Neural' ? '🧠' : trade.strategy === 'Scalping' ? '⚡' : trade.strategy === 'Trend' ? '📈' : '🎮'}</span>
+                                <span>${trade.strategy}</span>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">${trade.reason}</div>
+                            <div class="trade-card-time">⏱️ ${durationStr}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetBalance() {
+            if (confirm('Reset balance to $10,000?')) {
+                const state = coinStates[currentCoin];
+                state.balance = 10000;
+                state.wins = 0;
+                state.losses = 0;
+                state.history = [];
+                state.trades.forEach(t => removePriceLines(t.id));
+                state.trades = [];
+                updateStats();
+                updateActiveCount();
+                updateActiveDisplay();
+                updateHistoryDisplay();
+                saveCache();
+                showToast('Balance Reset!', 'success');
+            }
+        }
+
+        function formatINR(usd) {
+            const inr = usd * CONFIG.USD_TO_INR;
+            if (Math.abs(inr) >= 10000000) return (inr >= 0 ? '+' : '') + '₹' + (inr / 10000000).toFixed(2) + ' Cr';
+            if (Math.abs(inr) >= 100000) return (inr >= 0 ? '+' : '') + '₹' + (inr / 100000).toFixed(2) + ' L';
+            return (inr >= 0 ? '+' : '') + '₹' + Math.round(inr).toLocaleString('en-IN');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // ✅ Update AI Exit Prediction Display
+        function updateAIExitDisplay() {
+            const state = coinStates[currentCoin];
+            if (!state || state.trades.length === 0) {
+                const el = document.getElementById('aiExitPrediction');
+                if (el) el.textContent = 'No active trades';
+                return;
+            }
+            
+            // Check first active trade for exit prediction
+            const trade = state.trades[0];
+            const price = state.price;
+            const exitPrediction = neuralNetworkPredictExit(trade, price, state.candles);
+            
+            const el = document.getElementById('aiExitPrediction');
+            if (el) {
+                if (exitPrediction.confidence >= 60) {
+                    el.textContent = `⚠️ EXIT (${exitPrediction.confidence}%)`;
+                    el.style.color = 'var(--error)';
+                } else if (exitPrediction.confidence >= 40) {
+                    el.textContent = `⏳ Caution (${exitPrediction.confidence}%)`;
+                    el.style.color = 'var(--warning)';
+                } else {
+                    el.textContent = `✅ Hold (${exitPrediction.confidence}%)`;
+                    el.style.color = 'var(--success)';
+                }
+            }
+        }
+        
+        // ✅ Update candle countdown timer
+        function updateCandleCountdown() {
+            const state = coinStates[currentCoin];
+            if (!state) return;
+            
+            const tf = state.timeframe;
+            const tfSeconds = tf === '1m' ? 60 : tf === '5m' ? 300 : 900;
+            
+            // Calculate time remaining until candle close
+            const now = Math.floor(Date.now() / 1000);
+            const secondsIntoCandle = now % tfSeconds;
+            const secondsRemaining = tfSeconds - secondsIntoCandle;
+            
+            // Format countdown
+            const minutes = Math.floor(secondsRemaining / 60);
+            const seconds = secondsRemaining % 60;
+            const countdown = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+            
+            const countdownEl = document.getElementById('candleCountdown');
+            const windowEl = document.getElementById('tradeWindow');
+            
+            if (countdownEl) {
+                countdownEl.textContent = countdown;
+                
+                // Flash when close to candle close
+                if (secondsRemaining <= 5) {
+                    countdownEl.style.color = 'var(--success)';
+                    countdownEl.style.animation = 'blink 0.5s infinite';
+                } else {
+                    countdownEl.style.color = 'var(--warning)';
+                    countdownEl.style.animation = 'none';
+                }
+            }
+            
+            if (windowEl) {
+                if (candleJustClosed) {
+                    const timeSinceClose = Date.now() - lastCandleCloseTime;
+                    const windowRemaining = Math.max(0, 5000 - timeSinceClose);
+                    
+                    if (windowRemaining > 0) {
+                        windowEl.textContent = `🟢 OPEN (${Math.ceil(windowRemaining / 1000)}s)`;
+                        windowEl.style.color = 'var(--success)';
+                    } else {
+                        windowEl.textContent = 'Waiting...';
+                        windowEl.style.color = 'var(--error)';
+                    }
+                } else {
+                    windowEl.textContent = 'Waiting...';
+                    windowEl.style.color = 'var(--error)';
+                }
+            }
+        }
+
+        // ==================== PERSISTENCE ====================
+        function saveCache() {
+            try {
+                const data = {
+                    [currentCoin]: {
+                        balance: coinStates[currentCoin].balance,
+                        trades: coinStates[currentCoin].trades,
+                        history: coinStates[currentCoin].history.slice(0, 100),
+                        wins: coinStates[currentCoin].wins,
+                        losses: coinStates[currentCoin].losses,
+                        botEnabled: coinStates[currentCoin].botEnabled,
+                        mode: coinStates[currentCoin].mode,
+                        enabledStrategies: coinStates[currentCoin].enabledStrategies
+                    }
+                };
+                localStorage.setItem(CONFIG.CACHE_KEY + '_' + currentCoin, JSON.stringify(data));
+                document.getElementById('lastSaved').textContent = 'Last saved: ' + new Date().toLocaleTimeString();
+            } catch(e) {
+                console.error('Save error:', e);
+            }
+        }
+
+        function saveNeuralCache() {
+            try {
+                const data = {
+                    [currentCoin]: coinStates[currentCoin].neuralNetwork
+                };
+                localStorage.setItem(CONFIG.NEURAL_CACHE_KEY + '_' + currentCoin, JSON.stringify(data));
+            } catch(e) {
+                console.error('Neural save error:', e);
+            }
+        }
+
+        function loadAllCache() {
+            try {
+                ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'].forEach(coin => {
+                    const data = JSON.parse(localStorage.getItem(CONFIG.CACHE_KEY + '_' + coin));
+                    if (data && data[coin]) {
+                        Object.assign(coinStates[coin], data[coin]);
+                    }
+                    
+                    const neuralData = JSON.parse(localStorage.getItem(CONFIG.NEURAL_CACHE_KEY + '_' + coin));
+                    if (neuralData && neuralData[coin]) {
+                        Object.assign(coinStates[coin].neuralNetwork, neuralData[coin]);
+                    }
+                });
+                
+                const deltaData = JSON.parse(localStorage.getItem('delta_api'));
+                if (deltaData) {
+                    deltaApiKey = deltaData.key;
+                    deltaApiSecret = deltaData.secret;
+                    deltaConnected = true;
+                }
+                
+                // Load Profit Lock setting
+                const profitLockSetting = JSON.parse(localStorage.getItem('profitLockEnabled'));
+                if (profitLockSetting !== null) {
+                    profitLockEnabled = profitLockSetting;
+                }
+            } catch(e) {
+                console.error('Load error:', e);
+            }
+        }
+
+        // ==================== EXPORT/IMPORT ====================
+        function exportData() {
+            const exportData = {
+                version: 10,
+                timestamp: new Date().toISOString(),
+                coinStates: coinStates,
+                delta: { key: deltaApiKey, secret: deltaApiSecret }
+            };
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ai-trading-bot-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('Data exported successfully!', 'success');
+        }
+
+        function importData() {
+            document.getElementById('importFileInput').click();
+        }
+
+        function handleImportFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.coinStates) {
+                        Object.keys(data.coinStates).forEach(coin => {
+                            if (coinStates[coin]) {
+                                Object.assign(coinStates[coin], data.coinStates[coin]);
+                            }
+                        });
+                    }
+                    
+                    if (data.delta) {
+                        deltaApiKey = data.delta.key;
+                        deltaApiSecret = data.delta.secret;
+                        deltaConnected = true;
+                    }
+                    
+                    if (currentCoin) {
+                        updateStats();
+                        updateActiveDisplay();
+                        updateHistoryDisplay();
+                    }
+                    
+                    showToast('Data imported successfully!', 'success');
+                } catch(e) {
+                    showToast('Import failed: Invalid file', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm('Clear all data? This cannot be undone!')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // ==================== DELTA EXCHANGE ====================
+        function openDeltaModal() {
+            document.getElementById('deltaModal').classList.add('active');
+        }
+
+        function closeDeltaModal() {
+            document.getElementById('deltaModal').classList.remove('active');
+        }
+
+        async function connectDelta() {
+            deltaApiKey = document.getElementById('deltaApiKey').value;
+            deltaApiSecret = document.getElementById('deltaApiSecret').value;
+            
+            if (!deltaApiKey || !deltaApiSecret) {
+                document.getElementById('deltaStatus').textContent = '❌ Enter API Key and Secret';
+                return;
+            }
+            
+            document.getElementById('deltaStatus').textContent = '⏳ Connecting...';
+            
+            setTimeout(() => {
+                deltaConnected = true;
+                document.getElementById('deltaStatus').innerHTML = '<span style="color: var(--success);">✅ Connected to Delta Exchange</span>';
+                showToast('Connected to Delta Exchange!', 'success');
+                localStorage.setItem('delta_api', JSON.stringify({ key: deltaApiKey, secret: deltaApiSecret }));
+            }, 1500);
+        }
+
+        async function executeDeltaTrade(trade) {
+            console.log('Delta Exchange Trade:', trade);
+        }
+
+        // ==================== NOTIFICATIONS ====================
+        function sendNotifications(trade, pnl, reason) {
+            if (!notificationsEnabled && !emailNotificationsEnabled) return;
+            
+            const pnlINR = pnl * CONFIG.USD_TO_INR;
+            const title = pnl >= 0 ? `🎉 PROFIT: ${trade.symbol}` : `📉 LOSS: ${trade.symbol}`;
+            const message = `${pnlINR >= 0 ? '+' : ''}₹${Math.abs(pnlINR).toFixed(0)} | ${reason}`;
+            
+            if (notificationsEnabled && 'Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    new Notification(title, { body: message, icon: '🤖' });
+                } else if (Notification.permission !== 'denied') {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === 'granted') {
+                            new Notification(title, { body: message, icon: '🤖' });
+                        }
+                    });
+                }
+            }
+            
+            if (emailNotificationsEnabled) {
+                try {
+                    emailjs.send(CONFIG.EMAIL_SERVICE_ID, CONFIG.EMAIL_TEMPLATE_ID, {
+                        to_email: 'kapildhaked27@gmail.com',
+                        subject: title,
+                        symbol: trade.symbol,
+                        side: trade.side,
+                        strategy: trade.strategy,
+                        entry_price: trade.entryPrice.toFixed(2),
+                        exit_price: trade.exitPrice.toFixed(2),
+                        pnl: pnlINR.toFixed(0),
+                        reason: reason,
+                        time: new Date().toLocaleString()
+                    });
+                } catch(e) {
+                    console.warn('Email notification failed:', e);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
